@@ -153,6 +153,64 @@ void check_motion(const std::shared_ptr<SpatialResources>& resources) {
     }
 }
 
+void check_water(const std::shared_ptr<SpatialResources>& resources) {
+    auto& map = resources->assets.terrain;
+    std::fill(map.height.begin(), map.height.end(), 0);
+    std::fill(map.color.begin(), map.color.end(), 1);
+    resources->scenery.clouds = CloudMode::flat;
+    resources->scenery.haze = false;
+    map.palette[1] = {10, 32, 35};
+    map.palette[2] = {32, 28, 18};
+    map.palette[255] = {20, 34, 46};
+    // A raised teal bank to the west and a dry strip at water level to the east.
+    for (unsigned z = 0; z < terrain_side; ++z) {
+        for (int x = -64; x < 0; ++x) { map.height[voxel::cell(x, z)] = 2; }
+        for (int x = 8; x < 64; ++x) { map.color[voxel::cell(x, z)] = 2; }
+    }
+    SpatialFrame frame;
+    frame.resources = resources;
+    SpatialRenderer baseline(TerrainMode::voxel);
+    SpatialRenderer animated(TerrainMode::voxel, VoxelWater::ripples);
+    SpatialCamera camera{4, 4, 4};
+    const auto render = [&](SpatialRenderer& renderer) {
+        return renderer.render_world(frame, desktop_camera(camera, 320, 240), {}, map.palette, 320, 240);
+    };
+    const auto original = render(baseline);
+    require(render(animated).pixels == original.pixels, "Unknown terrain acquired painted water");
+    resources->terrain_color_map = "C1.DTA";
+    const auto still = render(animated);
+    require(still.depth == original.depth, "Water changed terrain geometry");
+    require(still.pixels == render(animated).pixels, "Paused water advanced");
+    frame.serial += 7;
+    const auto moving = render(animated);
+    unsigned changed = 0;
+    for (std::size_t i = 0; i < still.pixels.size(); ++i) {
+        if (original.pixels[i] == still.pixels[i] && original.pixels[i] == moving.pixels[i]) { continue; }
+        const double x = camera.x + (double(i % 320) + 0.5 - 160) * original.depth[i] / 200;
+        const double plane = camera.height * 200 / (double(i / 320) + 0.5 - 76);
+        // Reconstructing the bank coordinate from float depth can move it a fraction of a cell.
+        constexpr double tolerance = 1e-5;
+        require(x >= -tolerance && x <= 8 + tolerance && std::abs(original.depth[i] - plane) < tolerance &&
+                original.pixels[i] == 0xff28818du, "Ripple escaped onto a dry or elevated cell");
+        changed += still.pixels[i] != moving.pixels[i];
+    }
+    require(changed > 100, "The river did not animate");
+    camera.x += terrain_side;
+    camera.y -= terrain_side;
+    require(render(animated).pixels == moving.pixels, "Water jumped at the wrapped map boundary");
+    require(render(baseline).pixels == original.pixels, "Original water setting changed");
+
+    // With the east bank removed, the same water pixels lose their shoreline shadow.
+    std::fill(map.color.begin(), map.color.end(), 1);
+    const auto open = render(animated);
+    unsigned shadowed = 0;
+    for (unsigned i = 0; i < open.pixels.size(); ++i) {
+        const double x = 4 + (double(i % 320) + 0.5 - 160) * moving.depth[i] / 200;
+        if (x > 7 && x < 7.99) { shadowed += moving.pixels[i] < open.pixels[i]; }
+    }
+    require(shadowed > 100, "Riverbank did not shade the adjacent water");
+}
+
 void check_viewport(const std::shared_ptr<SpatialResources>& resources) {
     auto& map = resources->assets.terrain;
     std::fill(map.height.begin(), map.height.end(), 0);
@@ -261,6 +319,7 @@ int main(int argc, char** argv) try {
     check_cockpit(resources);
     check_motion(resources);
     check_viewport(resources);
+    check_water(resources);
     std::cout << "Voxel motion, viewport and live cockpit checks passed\n";
     if (argc == 3) {
         TrainingFlight flight(Installation(argv[1], argv[2]));
@@ -268,6 +327,8 @@ int main(int argc, char** argv) try {
         flight.advance({});
         const auto first = flight.spatial_frame();
         require(bool(first), "No training snapshot");
+        require(first->resources->terrain_color_map == "c1.dta" || first->resources->terrain_color_map == "C1.DTA",
+                "Missing training color map identity");
         compare_views(*first->resources);
         compare(*first->resources, first->camera, PixelSize::small);
         std::cout << "Nine training terrain views match faithful colors, coverage and depth\n";

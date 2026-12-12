@@ -172,6 +172,11 @@ std::string serialize(const SdlHostOptions& options) {
     case SceneRendering::voxel: output << "scene-renderer=voxel\n"; break;
     default: throw std::invalid_argument("Invalid host scene renderer preference");
     }
+    if (options.voxel_water == VoxelWater::ripples) {
+        output << "voxel-water=ripples\n";
+    } else if (options.voxel_water != VoxelWater::original) {
+        throw std::invalid_argument("Invalid voxel water preference");
+    }
     if (options.interpolation != CameraInterpolation::enabled && options.interpolation != CameraInterpolation::disabled) {
         throw std::invalid_argument("Invalid host interpolation preference");
     }

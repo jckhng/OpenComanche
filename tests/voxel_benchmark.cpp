@@ -40,9 +40,11 @@ void report(const char* stage, std::vector<double> values) {
 }
 
 int main(int argc, char** argv) try {
-    const bool paced = argc == 5 && std::string(argv[4]) == "paced";
-    if ((!paced && argc != 4) || (std::string(argv[3]) != "spatial" && std::string(argv[3]) != "flat")) {
-        throw std::invalid_argument("Usage: voxel_benchmark INSTALLATION PAYLOAD_DIRECTORY spatial|flat [paced]");
+    const bool ripples = argc >= 5 && std::string(argv[argc - 1]) == "ripples";
+    const int count = argc - int(ripples);
+    const bool paced = count == 5 && std::string(argv[4]) == "paced";
+    if ((!paced && count != 4) || (std::string(argv[3]) != "spatial" && std::string(argv[3]) != "flat")) {
+        throw std::invalid_argument("Usage: voxel_benchmark INSTALLATION PAYLOAD_DIRECTORY spatial|flat [paced] [ripples]");
     }
     const bool spatial = std::string(argv[3]) == "spatial";
     Installation installation(argv[1], argv[2]);
@@ -65,9 +67,10 @@ int main(int argc, char** argv) try {
     SDL_RendererInfo info{};
     if (SDL_GetRendererInfo(SDL_GetRenderer(window.get()), &info) != 0) { throw sdl_error("Cannot query renderer"); }
     if (display.spatial_size() != std::make_pair(width, height)) { throw std::runtime_error("Unexpected SDL output size"); }
-    std::cout << "1920x1080 voxel CPU, " << argv[3] << " cockpit, hidden SDL2 " << SDL_GetCurrentVideoDriver()
+    std::cout << "1920x1080 voxel CPU, " << argv[3] << " cockpit, "
+              << (ripples ? "ripples, " : "") << "hidden SDL2 " << SDL_GetCurrentVideoDriver()
               << "/" << info.name << (paced ? ", 60 Hz interpolated, " : ", uncapped, ") << captures << " training snapshots\n" << std::flush;
-    SpatialRenderer renderer(TerrainMode::voxel);
+    SpatialRenderer renderer(TerrainMode::voxel, ripples ? VoxelWater::ripples : VoxelWater::original);
     SpatialCockpit cockpit;
     std::vector<double> world, panel, present, cpu, total;
     CameraHistory history;

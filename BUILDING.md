@@ -151,6 +151,7 @@ own installation and CD directories and a separate writable profile.
 ./build/comanche_enhanced INSTALL CD PROFILE --scene-renderer voxel --renderer cpu --aspect widescreen --window-size 1920x1080 --fps 60
 ./build/voxel_tests INSTALL CD
 ./build/voxel_benchmark INSTALL CD spatial paced
+./build/voxel_benchmark INSTALL CD spatial paced ripples
 ./build/voxel_benchmark INSTALL CD flat paced
 ```
 
@@ -159,7 +160,8 @@ adds training data. A test-only reconstruction of the original distance
 slices checks map sampling, colors and occlusion against faithful output.
 The HD renderer uses world-grid crossings. Its tests measure ridge motion,
 per-pixel depth and map colors through banked turns, wraparound, widescreen
-framing and live cockpit pixels.
+framing and live cockpit pixels. The river tests check pause, shoreline
+shading, map wrap, unchanged depth and exclusion of dry terrain.
 
 The benchmark uses a hidden 1920×1080 SDL2 window and 120 training snapshots.
 After warm-up, `paced` interpolates them into 360 frames at 60 Hz. Check

@@ -22,6 +22,7 @@ struct SdlHostOptions {
     ControllerTuning controller;
     ImageScaling scaling = ImageScaling::profile_default;
     SceneRendering scene_rendering = SceneRendering::spatial;
+    VoxelWater voxel_water = VoxelWater::original;
     CameraInterpolation interpolation = CameraInterpolation::enabled;
     ControllerBindings bindings;
     CockpitScaling cockpit_scaling = CockpitScaling::sharp;

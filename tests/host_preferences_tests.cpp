@@ -46,11 +46,17 @@ int main() {
         const auto defaults = preferences.resolve({"--mode", "enhanced"});
         require(defaults.input == InputProfile::enhanced && !std::filesystem::exists(directory),
                 "An absent preference file must supply the enhanced defaults");
-        const auto voxel = preferences.resolve({"--mode", "enhanced", "--scene-renderer", "voxel"});
+        const auto voxel = preferences.resolve({"--mode", "enhanced", "--scene-renderer", "voxel",
+                                                "--voxel-water", "ripples"});
         preferences.write(voxel);
         require(preferences.read().scene_rendering == voxel.scene_rendering &&
                 voxel.scene_rendering == SceneRendering::voxel,
                 "Voxel terrain must survive a profile restart without selecting another renderer");
+        require(defaults.voxel_water == VoxelWater::original && preferences.read().voxel_water == VoxelWater::ripples,
+                "Water should be opt-in and persist in enhanced profiles");
+        const auto original_water = preferences.resolve({"--mode", "enhanced", "--voxel-water", "original"});
+        preferences.write(original_water);
+        require(preferences.read().voxel_water == VoxelWater::original, "Original water override did not persist");
         bool gpu_rejected = false;
         try { preferences.resolve({"--mode", "enhanced", "--renderer", "gpu"}); }
         catch (const std::invalid_argument&) { gpu_rejected = true; }

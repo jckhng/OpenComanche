@@ -1,11 +1,13 @@
 #include "voxel_terrain.hpp"
 #include "voxel_columns.hpp"
+#include "voxel_water.hpp"
 #include "spatial_draw.hpp"
 #include "spatial_units.hpp"
 
 #include <atomic>
 #include <condition_variable>
 #include <mutex>
+#include <optional>
 #include <thread>
 
 namespace comanchecd::host {
@@ -23,6 +25,8 @@ struct Raster {
     CameraVector eye{}, bottom{}, right{}, up{};
     double near_clip = 0, far_clip = 0;
     bool inverted = false;
+    std::optional<voxel::River> river{};
+    double pixel_angle = 0;
 
     void prepare(const CameraView& view, const TerrainTables& tables) {
         if (tables.levels > terrain_distance_capacity) {
@@ -31,6 +35,7 @@ struct Raster {
         eye = view.pose.position;
         near_clip = view.frustum.near_clip;
         far_clip = std::min(view.frustum.far_clip, max_distance);
+        pixel_angle = (view.frustum.up - view.frustum.down) / image.height;
         const double center = image.width * 0.5;
         inverted = projection.ray(center, 0).y < projection.ray(center, image.height).y;
         const auto first = inverted ? 0.5 : image.height - 0.5;
@@ -88,11 +93,22 @@ struct Raster {
             const auto hit = cast(first + up * covered, depth);
             if (hit.depth == 0) { break; }
             const auto color = map.color[voxel::cell(hit.x, hit.z)];
+            const bool water = river && hit.plane < 0 && river->contains(map, hit.x, hit.z);
+            const auto banks = water ? river->banks(map, hit.x, hit.z) : 0u;
+            voxel::River::Sample sample;
             depth = hit.depth;
+            const auto initial = first + up * covered;
+            double u = eye.x + initial.x * depth - hit.x;
+            double v = eye.z + initial.z * depth - hit.z;
             for (;;) {
                 const auto y = inverted ? covered : image.height - 1 - covered;
                 const auto offset = std::size_t(y) * image.width + x;
-                image.pixels[offset] = colors.terrain(color, depth);
+                auto pixel = colors.terrain(color, depth);
+                if (water) {
+                    const double footprint = depth * pixel_angle * std::max(1.0, depth / -hit.plane);
+                    pixel = river->shade(pixel, banks, hit.x, hit.z, u, v, footprint, sample);
+                }
+                image.pixels[offset] = pixel;
                 image.depth[offset] = float(depth);
                 ++covered;
 
@@ -102,8 +118,8 @@ struct Raster {
                 const auto ray = first + up * covered;
                 if (ray.y >= 0) { break; }
                 const double next = hit.plane / ray.y;
-                const double u = eye.x + ray.x * next - hit.x;
-                const double v = eye.z + ray.z * next - hit.z;
+                u = eye.x + ray.x * next - hit.x;
+                v = eye.z + ray.z * next - hit.z;
                 if (next > far_clip || u < 0 || u >= 1 || v < 0 || v >= 1) { break; }
                 depth = next;
             }
@@ -221,13 +237,16 @@ private:
     bool stopping_ = false;
 };
 
-VoxelTerrain::VoxelTerrain() : workers_(std::make_unique<Workers>()) {}
+VoxelTerrain::VoxelTerrain(VoxelWater water) : workers_(std::make_unique<Workers>()), water_(water) {}
 VoxelTerrain::~VoxelTerrain() = default;
 
 void VoxelTerrain::draw(SpatialImage& image, const SpatialFrame& frame, const CameraView& view,
                         const CameraProjection& projection, const spatial_draw::Colors& colors, double minimum_height) {
     Raster raster{image, frame.resources->assets.terrain, projection, colors, minimum_height};
     raster.prepare(view, frame.resources->tables);
+    if (water_ == VoxelWater::ripples && !std::isfinite(minimum_height)) {
+        raster.river.emplace(frame);
+    }
     workers_->render(raster);
 }
 }

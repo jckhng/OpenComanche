@@ -49,7 +49,7 @@ enum class TerrainMode { mesh, voxel };
 // CPU presentation backend. Rendering never advances the session or its devices.
 class SpatialRenderer {
 public:
-    explicit SpatialRenderer(TerrainMode mode = TerrainMode::mesh);
+    explicit SpatialRenderer(TerrainMode mode = TerrainMode::mesh, VoxelWater water = VoxelWater::original);
     const SpatialImage& render(const SpatialFrame& frame, const SpatialCamera& camera,
                               const CockpitImage& overlay, unsigned width, unsigned height);
     const SpatialImage& render(const SpatialFrame& frame, const CameraView& view, const EntityPoses& poses,

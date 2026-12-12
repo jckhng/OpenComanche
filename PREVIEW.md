@@ -117,6 +117,7 @@ profile. Enhanced input uses SDL2's GameController API. [SDL2 controller documen
 | `--renderer auto\|gpu\|cpu` | auto | Desktop GPU admission, required GPU or software world rendering |
 | `--aspect original\|widescreen` | widescreen | Desktop flight framing |
 | `--scene-renderer spatial\|voxel\|native` | spatial | Mesh terrain, desktop CPU voxel terrain or recovered indexed presentation |
+| `--voxel-water original\|ripples` | original | Original river colors or animated ripples on the C1 terrain |
 | `--interpolation on\|off` | on | Presentation-only camera and entity interpolation |
 | `--cockpit-scale nearest\|sharp` | sharp | Flat overlay sampling or mask-aware Scale2x edges |
 | `--cockpit flat\|spatial` | spatial | Flat artwork or an authored look-around cockpit |
@@ -325,6 +326,14 @@ The CPU writes color and depth at the viewport resolution. SDL2 uploads
 the finished frame. Use `--renderer auto` or `--renderer cpu`. An explicit
 `--renderer gpu` conflicts with this mode. OpenXR keeps its own scene
 renderer when reading a shared desktop voxel preference.
+
+Try `--scene-renderer voxel --voxel-water ripples` in Oil Tank Holiday.
+This optional effect shades the painted river on the C1 color map. It uses
+zero elevation and the original teal palette to identify the river, darkens
+the water beside the banks and fades small ripples with distance. Ripples
+advance with flight ticks and freeze on pause. The effect changes only
+presentation. Maps with native water reflections retain their existing
+behavior. Use `--voxel-water original` to restore the saved default.
 
 The HD camera projects the terrain into the same view as the enhanced models.
 The original map resolution can produce visible steps on ridges and close

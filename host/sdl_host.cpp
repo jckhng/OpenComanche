@@ -55,7 +55,7 @@ class SdlFlightHost::Impl {
 public:
     Impl(SdlHostOptions options, PreferencesWriter save) : scene_rendering(options.scene_rendering),
         interpolation(options.interpolation), cockpit_scaling(options.cockpit_scaling), cockpit(options.cockpit),
-        spatial_renderer(scene_rendering == SceneRendering::voxel ? TerrainMode::voxel : TerrainMode::mesh),
+        spatial_renderer(scene_rendering == SceneRendering::voxel ? TerrainMode::voxel : TerrainMode::mesh, options.voxel_water),
         profile(options.input), settings(options), save_preferences(std::move(save)) {
         audio_volume.set(options.volume);
         validate_frame_limit(options.frame_limit);

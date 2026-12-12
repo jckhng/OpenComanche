@@ -75,8 +75,8 @@ void sky(SpatialImage& image, const CameraProjection& projection, const spatial_
 }
 }
 
-SpatialRenderer::SpatialRenderer(TerrainMode mode) {
-    if (mode == TerrainMode::voxel) { voxel_ = std::make_unique<VoxelTerrain>(); }
+SpatialRenderer::SpatialRenderer(TerrainMode mode, VoxelWater water) {
+    if (mode == TerrainMode::voxel) { voxel_ = std::make_unique<VoxelTerrain>(water); }
 }
 
 SpatialImage& SpatialRenderer::render_world(const SpatialFrame& frame, const CameraView& supplied, const EntityPoses& poses,

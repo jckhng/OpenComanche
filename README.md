@@ -1,26 +1,22 @@
 # OpenComanche
 
-A portable C++17/SDL2 reimplementation of Comanche CD using player-supplied
-original installation and CD data. The enhanced desktop prerelease targets
-Windows x64 and Linux x86-64.
+**v0.2.0 is the stable desktop release for Windows and Linux.** Each ZIP
+includes both SDL2 players, buildable C++17 source and license notices.
+You need your own supported Comanche CD installation and CD data. No game
+files are included.
+
+[Windows x64 ZIP](https://github.com/jckhng/OpenComanche/releases/download/v0.2.0/comanche-0.2.0-windows-x64.zip) · [Linux x86-64 ZIP](https://github.com/jckhng/OpenComanche/releases/download/v0.2.0/comanche-0.2.0-linux-x86_64.zip) · [Release notes and checksums](https://github.com/jckhng/OpenComanche/releases/tag/v0.2.0)
 
 Start with **Begin a Mission → Comanche Training → Oil Tank Holiday**.
-Other selectable missions remain experimental.
 
-## Enhanced desktop prerelease
+Choose `comanche_enhanced` for widescreen rendering, mouse look, controller
+setup and saved audio preferences. Choose `comanche_faithful` for the indexed
+display and DOS keyboard controls. OpenXR remains experimental and source-only.
 
-**0.2.0-preview1-rc1** provides dedicated faithful and enhanced desktop players,
-with widescreen GPU rendering, interpolated presentation, a look-around
-cockpit, controller configuration and saved display/audio preferences.
-Both platform ZIPs contain matching source and license notices.
-[Download the Windows or Linux candidate](https://github.com/jckhng/OpenComanche/releases/tag/v0.2.0-preview1-rc1)
+[Play and setup instructions](https://github.com/jckhng/OpenComanche/blob/v0.2.0/README.md#extract-and-play) · [Stable source](https://github.com/jckhng/OpenComanche/tree/v0.2.0) · [Build instructions](https://github.com/jckhng/OpenComanche/blob/v0.2.0/BUILDING.md)
 
-Current enhanced source and build instructions are on the `enhanced-sdl2`
-branch. The default `main` branch contains the RC10 keyboard-preview source.
-[Enhanced source](https://github.com/jckhng/OpenComanche/tree/enhanced-sdl2) · [Enhanced build instructions](https://github.com/jckhng/OpenComanche/blob/enhanced-sdl2/BUILDING.md)
-
-OpenXR remains an experimental source-build option. Full physical headset
-testing, terrain stability, performance and comfort remain open.
+The `enhanced-sdl2` branch contains the desktop release. The default
+`main` branch retains the older RC10 keyboard-preview source.
 
 ## Gameplay footage
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Consolidate desktop and experimental OpenXR development on `main`.
+  Use short-lived feature branches and tagged releases.
+- Default new Enhanced profiles to Voxel HD. Retain existing renderer
+  choices and import v0.2.0 preferences without overwriting the old file.
+- Add Ctrl+F5 graphics settings, independent world scaling and optional
+  river ripples on C1. Faithful keeps its indexed DOS presentation.
+
 ## 0.2.0 — 2026-12-13
 
 Stable desktop release for Windows x64 and Linux x86-64. Both archives

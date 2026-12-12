@@ -1,12 +1,15 @@
 # OpenComanche desktop players
 
-OpenComanche **v0.2.0** is a C++17/SDL2 reimplementation
+OpenComanche is a C++17/SDL2 reimplementation
 using your original Comanche CD installation and CD payloads. Start with Comanche Training, Oil Tank Holiday.
 That mission has a retained DOSBox-X comparison through objectives, debrief
 and pilot save. Five additional completed routes cover Flying Werewolves,
 Deadman's Grotto, Wing Leader, Siberian Chill and The Kilauea Encounter, with
 matching declared state, RNG, debrief, saves and mixed audio. All 100 missions
 have bounded native checks. Full playthroughs beyond Comanche Training remain unverified.
+
+This guide describes `main`. For the published desktop archives see the
+[v0.2.0 guide](https://github.com/jckhng/OpenComanche/blob/v0.2.0/PREVIEW.md).
 
 ## Run
 
@@ -78,7 +81,7 @@ select a weapon and Space to fire.
 ## Enhanced SDL2 input
 
 Run `comanche_enhanced` to enable SDL2 GameController input. Both players
-use the same simulation. Enhanced flight selects spatial rendering by default.
+use the same simulation. New Enhanced desktop profiles use Voxel HD.
 Enhanced input adds analog
 steering and buffers short action presses until the next simulation tick.
 Keyboard Space, Tab and Enter taps are buffered in enhanced flight. Held fire
@@ -116,13 +119,15 @@ profile. Enhanced input uses SDL2's GameController API. [SDL2 controller documen
 | `--scale nearest\|linear\|integer` | integer | Image scaling and viewport policy |
 | `--renderer auto\|gpu\|cpu` | auto | Desktop GPU admission, required GPU or software world rendering |
 | `--aspect original\|widescreen` | widescreen | Desktop flight framing |
-| `--scene-renderer spatial\|voxel\|native` | spatial | Mesh terrain, desktop CPU voxel terrain or recovered indexed presentation |
+| `--scene-renderer spatial\|voxel\|native` | voxel | Mesh terrain, desktop CPU voxel terrain or recovered indexed presentation |
+| `--voxel-scale 50\|75\|100` | 100 | Voxel HD world resolution in percent of viewport width and height |
 | `--voxel-water original\|ripples` | original | Original river colors or animated ripples on the C1 terrain |
 | `--interpolation on\|off` | on | Presentation-only camera and entity interpolation |
 | `--cockpit-scale nearest\|sharp` | sharp | Flat overlay sampling or mask-aware Scale2x edges |
 | `--cockpit flat\|spatial` | spatial | Flat artwork or an authored look-around cockpit |
 
-These options belong to `comanche_enhanced` and `comanche_openxr`. Keyboard steering takes precedence
+Voxel settings are exclusive to `comanche_enhanced`. The other options
+are also available to `comanche_openxr`. Keyboard steering takes precedence
 over analog steering. Controller neutral detection uses the selected deadzone.
 
 Desktop display options for `comanche_enhanced` also persist in the native profile.
@@ -138,6 +143,22 @@ Desktop display options for `comanche_enhanced` also persist in the native profi
 For example, append `--fps 120 --vsync off --window-size 1600x900` to the
 enhanced launch command. Auto uses 60 Hz when SDL cannot report a refresh rate.
 The OpenXR host retains runtime-controlled headset pacing and an uncapped mirror.
+
+## Enhanced graphics
+
+Press **Ctrl+F5** to pause and open graphics settings. Use the arrows or
+D-pad to select a row and change values. Choose **Apply and Save** with
+Enter or A. Escape, B or Ctrl+F5 closes the page and discards unsaved edits.
+
+- **Renderer and aspect** take effect after restarting the player. Choose
+  Voxel HD for CPU columns, Mesh for automatic GPU selection with CPU fallback,
+  or Indexed for the recovered scene with enhanced controls.
+- **Voxel world scale** changes the scene resolution while preserving
+  cockpit and HUD resolution. At 1920×1080, 75% draws the world at 1440×810.
+  Lower scales trade fine scene detail for CPU time.
+- **River water** enables ripples on C1 in Voxel HD. Scale, water,
+  FPS limit and VSync apply when you save. Resize the window or press
+  Alt+Enter to change the output size.
 
 ## Enhanced audio volume
 
@@ -168,7 +189,9 @@ volume preferences and command-line levels.
 
 ## Controller bindings and preferences
 
-Enhanced launches load `host-preferences.cfg` from the native profile directory.
+Enhanced launches load `host-preferences-v2.cfg` from the native profile directory.
+If absent, the player imports `host-preferences.cfg`, including the existing
+renderer choice. It leaves that file untouched for v0.2.0.
 Command-line values override saved values. The desktop player saves after host
 initialization and debounces display changes for 250 ms, flushing on close.
 The XR player saves its launch preferences after initialization. An initial
@@ -200,10 +223,10 @@ Keyboard steering retains precedence. Triggers emit an action on crossing the
 press threshold. A trigger bound to `fire` also supplies held fire.
 
 The text preference file accepts `#` comment lines and partial overrides with
-`version=1`. For example, these lines select the right stick and move fire.
+`version=2`. For example, these lines select the right stick and move fire.
 
 ```ini
-version=1
+version=2
 steer-x=rightx
 steer-y=righty
 bind.flight.a=target
@@ -214,10 +237,10 @@ The existing tuning/presentation option names are file keys, without `--`.
 Mapping paths in this file resolve relative to the profile directory.
 Command-line mapping paths resolve relative to the working directory and save
 as absolute paths. An empty `controller-mappings=` restores built-in mappings.
-Deleting the file restores the enhanced defaults. Invalid files report an error
+Move both files aside to restore the enhanced defaults. Invalid files report an error
 before launching an enhanced session. Equivalent preferences preserve comments
 and formatting. Changes save a complete replacement and retain the previous
-file as `host-preferences.cfg.bak`.
+file as `host-preferences-v2.cfg.bak`.
 
 Host preferences have a separate file and lifetime from the DOS pilot/settings
 records. Faithful launches use their existing keyboard and DOS settings route.
@@ -305,7 +328,7 @@ Save failures appear in the title and log, retain pending changes and retry.
 Version 1 preference files created before these options inherit their defaults.
 
 Enhanced flight renders the 1024×1024 toroidal height/color maps into an
-output-sized color/depth buffer. Desktop `--renderer auto` selects the shared
+adjustable color/depth buffer. For mesh terrain `--renderer auto` selects the shared
 OpenGL 3.2 renderer when available and falls back to CPU. `--renderer gpu`
 requires GPU support and reports initialization errors. `--renderer cpu`
 selects the software backend. The window title identifies the active backend.
@@ -317,14 +340,15 @@ Panoramic and flat sky settings follow the selected scenery policy. SG models
 use depth-tested directional/animated billboards with their original frames,
 origins, transparency, mirroring, elevation tables and rotor layers.
 
-On the `voxel-hd` branch, `--scene-renderer voxel` samples terrain directly
+`--scene-renderer voxel` samples terrain directly
 from the native height and color maps. Each screen column follows the world
 grid front to back. Rays intersect the tops and sides of individual cells
 so terrain edges stay in place as the camera moves. The original distance
 table still controls draw distance and haze.
-The CPU writes color and depth at the viewport resolution. SDL2 uploads
+The CPU writes color and depth at the selected world resolution. SDL2 uploads
 the finished frame. Use `--renderer auto` or `--renderer cpu`. An explicit
-`--renderer gpu` conflicts with this mode. OpenXR keeps its own scene
+`--renderer gpu` conflicts with this mode. To switch a saved voxel profile
+to GPU mesh from the command line, pass `--scene-renderer spatial --renderer gpu`. OpenXR keeps its own scene
 renderer when reading a shared desktop voxel preference.
 
 Try `--scene-renderer voxel --voxel-water ripples` in Oil Tank Holiday.

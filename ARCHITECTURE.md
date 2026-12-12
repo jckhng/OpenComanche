@@ -110,6 +110,8 @@ Tracked-pose composition requires an explicit world-units-per-metre factor.
 | File | Responsibility |
 |---|---|
 | `host/spatial_renderer.cpp` | World color/depth ownership, sky, palette and view admission |
+| `host/voxel_terrain.cpp` | Parallel world-grid column traversal for Voxel HD |
+| `host/voxel_water.hpp` | Optional C1 river shading from flight ticks and world coordinates |
 | `host/spatial_terrain.cpp` | Stitched distance rings and original-density terrain color sampling |
 | `host/spatial_models.cpp` | Directional SG frames, rotor layers and perspective billboard placement |
 | `host/spatial_effects.cpp` | Per-eye weather, mirrored water views and recovered tint remapping |
@@ -176,7 +178,10 @@ Canonical sources and device clocks have no dependency on this driver.
 `desktop_view.cpp` resolves drawable size, letterboxing, proportional render
 limits and fixed-vertical-field desktop cameras. Widescreen extends horizontal
 coverage. Native UI and flat instruments retain centered 4:3 framing.
-Enhanced `--renderer auto` attempts GPU construction before CPU fallback.
+Voxel HD uses CPU rendering. `render_desktop` can expand the completed
+world color buffer before cockpit and HUD composition. This leaves depth
+testing at the selected world resolution and keeps the view frustum fixed.
+For mesh terrain `--renderer auto` attempts GPU construction before CPU fallback.
 The window title identifies the selected backend. Faithful input selects the
 existing indexed SDL presenter. Preferences store enhanced renderer and aspect
 selections alongside controls. GPU rendering consumes completed observations.

@@ -9,6 +9,13 @@ files are included.
 
 Start with **Begin a Mission → Comanche Training → Oil Tank Holiday**.
 
+## Development on main
+
+[Build from source](BUILDING.md#cpu-voxel-terrain) for **Voxel HD** and the
+**Ctrl+F5** graphics page. These changes are in development for v0.3.0.
+The v0.2.0 downloads above use mesh terrain for enhanced flight.
+[Stable source and instructions](https://github.com/jckhng/OpenComanche/tree/v0.2.0)
+
 ## Gameplay footage
 
 [![DOSBox-X original and enhanced desktop comparison](https://github.com/jckhng/OpenComanche/releases/download/v0.2.0-preview1-rc1/DOS-vs-Enhanced-preview.jpg)](https://github.com/jckhng/OpenComanche/releases/download/v0.2.0-preview1-rc1/OpenCommanche-RC1-DOS-vs-Enhanced.mp4)
@@ -88,12 +95,14 @@ The earlier keyboard preview remains available as RC10, using the
 | Enhanced | Ctrl+F1 / Ctrl+F2 | Cycle FPS limit / toggle vsync request |
 | Enhanced | Ctrl+F3 | Controller bindings, calibration and prompts |
 | Enhanced | Ctrl+F4 | Master, music and effects/voice volume |
+| Enhanced source build | Ctrl+F5 | Renderer, aspect, voxel scale, river water, FPS and VSync |
 | Debrief | Escape | Return to operations |
 
 Focus loss pauses flight and releases held controls. Resume with P after
 returning. Controller and audio pages pause the session. Choose Apply and Save
 to commit edits. Audio levels default to 100% and cover startup playback.
-Enhanced preferences persist per profile in `host-preferences.cfg`.
+Source builds import `host-preferences.cfg` and save to `host-preferences-v2.cfg`
+in the same profile. The stable player's settings remain available.
 [Full controls, presentation options and limits](PREVIEW.md)
 
 ## Desktop features and limits
@@ -104,10 +113,11 @@ saved window layout, FPS/vsync settings and independent audio levels. Flight
 retains nominal 20 Hz pacing and recovered DOS CPU/device timing. Presentation
 interpolation adds approximately one simulation interval of visual delay.
 
-The `voxel-hd` branch adds experimental CPU voxel terrain to the enhanced
-player. Use `--scene-renderer voxel --aspect widescreen --fps 60` with a
-[local build](BUILDING.md#cpu-voxel-terrain). The published v0.2.0 players
-predate this option.
+New Enhanced profiles on `main` use Voxel HD. It draws columns directly
+from the original height and color maps on the CPU. Existing profiles keep
+their renderer. Use **Ctrl+F5** to select Voxel HD, Mesh or Indexed, choose
+**Apply and Save**, then restart. For slower CPUs try 75% world scale.
+The cockpit and HUD retain the full viewport resolution.
 
 Automated pilots completed all ten Comanche Training missions on Windows
 and Linux under WSL. Pilot saves, backups and mixed audio matched across

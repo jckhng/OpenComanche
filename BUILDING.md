@@ -143,7 +143,7 @@ Keep generated profiles and traces outside the source tree.
 
 ## CPU voxel terrain
 
-Build the `voxel-hd` branch in Release mode with enhanced desktop and
+Build `main` in Release mode with enhanced desktop and
 `BUILD_TESTING` enabled. CPU voxels work with OpenGL disabled. Use your
 own installation and CD directories and a separate writable profile.
 
@@ -152,6 +152,7 @@ own installation and CD directories and a separate writable profile.
 ./build/voxel_tests INSTALL CD
 ./build/voxel_benchmark INSTALL CD spatial paced
 ./build/voxel_benchmark INSTALL CD spatial paced ripples
+./build/voxel_benchmark INSTALL CD spatial river paced ripples 75
 ./build/voxel_benchmark INSTALL CD flat paced
 ```
 
@@ -163,8 +164,11 @@ per-pixel depth and map colors through banked turns, wraparound, widescreen
 framing and live cockpit pixels. The river tests check pause, shoreline
 shading, map wrap, unchanged depth and exclusion of dry terrain.
 
+An optional final `50`, `75` or `100` selects the voxel world scale in percent.
 The benchmark uses a hidden 1920×1080 SDL2 window and 120 training snapshots.
-After warm-up, `paced` interpolates them into 360 frames at 60 Hz. Check
+Add `river` before `paced` for a synthetic low pass over the C1 river using
+a fixed training snapshot and a moving camera.
+After warm-up, `paced` presents 360 frames at 60 Hz. Check
 `wall_fps` for actual pacing and `on_time` for submissions by their deadlines.
 Omit `paced` to render the snapshots three times uncapped. Stage times include
 scene rendering, cockpit composition and SDL2 submission. They exclude
@@ -173,7 +177,7 @@ sleep. Results depend on the SDL2 video driver and host load.
 
 ## Reproducing the v0.2.0 players
 
-For a byte comparison, use the toolchains above and a Release build with
+Check out the `v0.2.0` tag first. For a byte comparison, use the toolchains above and a Release build with
 diagnostics disabled. The release used Ninja on Windows and Unix Makefiles
 on Linux. MinGW embeds the link time in each executable. To reproduce the
 Windows timestamps, configure a fresh build with `-G Ninja` and build the

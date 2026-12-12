@@ -1,8 +1,8 @@
 {
-  "version": "0.2.0",
-  "branch": "enhanced-sdl2",
+  "version": "0.3.0-dev",
+  "branch": "main",
   "baseline_release": "v0.1.0-preview1-rc10",
-  "qualification": "Stable Windows and Linux desktop release. See PREVIEW.md for compatibility, test coverage and known limits. OpenXR is experimental and source-only.",
+  "qualification": "Development snapshot for Voxel HD on enhanced desktop. The stable desktop release remains v0.2.0. OpenXR is experimental and source-only.",
   "baseline_runtime_archives": {
     "comanche-preview1-rc10-windows.zip": "7d91b5b68cc54fc40919e0068a4a40612d924e9435d5cc4e0e7ef2fd5fb9a9d2",
     "comanche-preview1-rc10-linux.zip": "58c6268be1b70364bf1162fa774a486bc1cdc714c8b7c4fa37917e585bc67a9d"
@@ -15,23 +15,23 @@
     },
     {
       "path": ".gitignore",
-      "bytes": 837,
-      "sha256": "9592b9bd7a4c2aa8ba15777221c5e82b4781f2ebe063c5351354f4f7f217c624"
+      "bytes": 896,
+      "sha256": "0574ad6dc43f96854ca9cd3b9b480627edb5da6c17e59fee79abbc8b75e4df30"
     },
     {
       "path": "ARCHITECTURE.md",
-      "bytes": 21034,
-      "sha256": "49b86fec5a7f8cbddfe9684f2d2cfc673fdf98ea07008cc07add4272555787fb"
+      "bytes": 21437,
+      "sha256": "aa9a1097779628df8e20e3ef417a7cd4702fdbf7a5c56dc43145d6b8c0a3c19b"
     },
     {
       "path": "BUILDING.md",
-      "bytes": 7714,
-      "sha256": "6eed18f0c31dc44013233bbf2740959b035e8ae7c1e42d26ff2fcb2c8b713233"
+      "bytes": 9581,
+      "sha256": "a8b326b6d34c4e302bddffad1ed49f4edfdab2a503387f8473cf90267be79c7f"
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 10399,
-      "sha256": "c014d0559d31526075a8d0a7c76933e3fbda040546672ced426bcc56bc6b18ab"
+      "bytes": 10824,
+      "sha256": "66b51581963c4c7d8d84bfdd7a8bfc4320ea6435c9386f6ee147a77ef5eff339"
     },
     {
       "path": "cmake/Diagnostics.cmake",
@@ -40,8 +40,8 @@
     },
     {
       "path": "cmake/EnhancedSdl.cmake",
-      "bytes": 7853,
-      "sha256": "5858db9b13d416cd8faafa6c60413d0ca23cc73d6219d3a8b1634edb6790174b"
+      "bytes": 8287,
+      "sha256": "cd0fa799db789887ebdeb2459965740a1859087a78298cafe5aef86032f0931b"
     },
     {
       "path": "cmake/OpenGl.cmake",
@@ -120,8 +120,8 @@
     },
     {
       "path": "host/cockpit_scaling.cpp",
-      "bytes": 3831,
-      "sha256": "de75416917c844cee7e04ad7166823e7cd459af4f0a7dc692935f1b131d0dfea"
+      "bytes": 3405,
+      "sha256": "67987c72c30f9e66327e70931141a1a17a25a5de5eac4aca3aac67bab3486990"
     },
     {
       "path": "host/cockpit_scaling.hpp",
@@ -175,13 +175,13 @@
     },
     {
       "path": "host/display_settings.cpp",
-      "bytes": 5048,
-      "sha256": "4209d63cda109cd94d03d1b16207717bd691c209d277b7a82aed62b189f6efac"
+      "bytes": 6077,
+      "sha256": "5d24eaf950960710b98a1f27f398d6573fae32b32d216aacd95fe14b9d6b8058"
     },
     {
       "path": "host/display_settings.hpp",
-      "bytes": 1732,
-      "sha256": "acdd603fec0fe2f35f085f0179c9f11f51a7ed858acbd2114528da4088e7f8e0"
+      "bytes": 1790,
+      "sha256": "71335d19d0308034f9a3b2a1636a8af7d290303b15caa384f19232f3e06d0b58"
     },
     {
       "path": "host/faithful_main.cpp",
@@ -229,14 +229,24 @@
       "sha256": "1a365a768a3bb74801f3250f6b5b5a55aaf6aeb9abc7bba1c2f437f0ee945efa"
     },
     {
+      "path": "host/graphics_menu.cpp",
+      "bytes": 4786,
+      "sha256": "ce50ad5f13379622b76b8218fd72a0662118255a6a5578e89b21110f409f5e54"
+    },
+    {
+      "path": "host/graphics_menu.hpp",
+      "bytes": 719,
+      "sha256": "b16e960df7f569b6ed2ac3e1334aed455940bb5fd5a18e9f558ac139f4976dbd"
+    },
+    {
       "path": "host/graphics_target.hpp",
       "bytes": 491,
       "sha256": "5030284303c7fdc6bfb99e68266874c2b9fae1f22518cbb7129cbaedb5a5c0d2"
     },
     {
       "path": "host/host_preferences.cpp",
-      "bytes": 11179,
-      "sha256": "b57fac3c57515d0c7b9d3a26db4731087c5ec943d2caaff07eac634e9d9a3899"
+      "bytes": 12210,
+      "sha256": "dabc0381289e902cbf405858e1590d3c22afee2a681fab1a2abefdeaec69b471"
     },
     {
       "path": "host/host_preferences.hpp",
@@ -255,8 +265,8 @@
     },
     {
       "path": "host/launch_options.cpp",
-      "bytes": 1964,
-      "sha256": "de614b652e59fe8c558f0e0f620cfba40869c06d843e2589a29fee84b91412c4"
+      "bytes": 2239,
+      "sha256": "d84a5031188f0b2e686f9da897a03eacffdba74caf4deb3e8f5c77a8f855acea"
     },
     {
       "path": "host/launch_options.hpp",
@@ -280,8 +290,8 @@
     },
     {
       "path": "host/openxr_host.cpp",
-      "bytes": 10762,
-      "sha256": "5e08c599e5b457076fcd9c7e71096b11badd1feabf40c6af843a77e7757c3cb8"
+      "bytes": 10986,
+      "sha256": "e989c34185ff4d06759f5d2abbcc2e2498eb6e005ad03480fe228c2e23891218"
     },
     {
       "path": "host/openxr_host.hpp",
@@ -390,13 +400,13 @@
     },
     {
       "path": "host/sdl_host.cpp",
-      "bytes": 41164,
-      "sha256": "b16630d5e59cb77070a7a0ccd94a18fb41cf7fd12abf95c5229214065fa282ca"
+      "bytes": 42381,
+      "sha256": "21a6084eec30e94b94fd36073d08c32f0b19fe75582cc390ae4bb4c69128e357"
     },
     {
       "path": "host/sdl_host.hpp",
-      "bytes": 2501,
-      "sha256": "3b38f4b08bf1691128e427b5d1a1cae28200c8f16d7fb1780592636d68bdf4f3"
+      "bytes": 2604,
+      "sha256": "805daaac032f753e4794cbe494ef17c4b27de7057b04be7a9e89f1f13b1262ac"
     },
     {
       "path": "host/sdl_keyboard.cpp",
@@ -410,8 +420,8 @@
     },
     {
       "path": "host/sdl_options.cpp",
-      "bytes": 5328,
-      "sha256": "5b6f4ee4e1791b0c2865013003783e84d7ffee610ca510e10b01854134b6aaf7"
+      "bytes": 6010,
+      "sha256": "608c7584564fbf0577f10a4718b58e4027a28753e73051dca9cc8cbf4dfadd07"
     },
     {
       "path": "host/sdl_options.hpp",
@@ -440,8 +450,8 @@
     },
     {
       "path": "host/session_main.cpp",
-      "bytes": 2309,
-      "sha256": "3af388a2a7046137a01b682b900fcde693bf123982dba102dc1d9eda17b04263"
+      "bytes": 2393,
+      "sha256": "4e9054565e932b16b838bcd3bf2527206e46bd2b7c0e9fb38f312f0ef70a738e"
     },
     {
       "path": "host/settings_profile.hpp",
@@ -450,23 +460,23 @@
     },
     {
       "path": "host/spatial_cockpit.cpp",
-      "bytes": 6295,
-      "sha256": "64b4416d1703bf384a9a564cd60b64f885d46e6851f595bfc12ab4b180da698c"
+      "bytes": 10099,
+      "sha256": "4ae014eb6d93d4bba1f8d9950e378bf46cb0f785268974bf820f46dad4d447f1"
     },
     {
       "path": "host/spatial_cockpit.hpp",
-      "bytes": 823,
-      "sha256": "087c2b518a0f8ebbc6a804f7d59b19eab3b594d63bb56fc8af9fc7d7c65a2a27"
+      "bytes": 1050,
+      "sha256": "c6b4bb557c6480552a8e84036fbf58275bbea26f661876ef17bcce83c3542d64"
     },
     {
       "path": "host/spatial_draw.hpp",
-      "bytes": 1717,
-      "sha256": "d2b8cf4d8eaacccd68d0e6273614e6125bda631b74380ed5427a3c11135df62f"
+      "bytes": 1766,
+      "sha256": "ec75070b8fe855a834046dab6b01475de9eb7ef7463460fd152b0e0f101357ac"
     },
     {
       "path": "host/spatial_effects.cpp",
-      "bytes": 10817,
-      "sha256": "1462c97f5c6d2680258dd8eebff55dcd6391a413566ca332df4fcc0057c000d8"
+      "bytes": 10923,
+      "sha256": "71214dc1b1a20f0f705b1feb8b429ff4c9594c0045c8a5c8592be83e853c7e00"
     },
     {
       "path": "host/spatial_geometry.hpp",
@@ -490,13 +500,13 @@
     },
     {
       "path": "host/spatial_renderer.cpp",
-      "bytes": 7635,
-      "sha256": "5cb1dffbcb5184226ca47acff1ce66a7915ec6dea84b4e215ca7939b34a2a59d"
+      "bytes": 9735,
+      "sha256": "ae6a40c37049c1f0441dededd39079396aad9e312977b96b36d27552023c0c32"
     },
     {
       "path": "host/spatial_renderer.hpp",
-      "bytes": 2154,
-      "sha256": "b2b86142933b97366887cb7445c1acd91db753d25fd603ada207053b451d84e1"
+      "bytes": 2726,
+      "sha256": "58cd8b61422ef91b1b8f9331ea2af32f7005537cf4d3f79fa9371d0ddecfae7d"
     },
     {
       "path": "host/spatial_terrain.cpp",
@@ -512,6 +522,26 @@
       "path": "host/viewer.cpp",
       "bytes": 10070,
       "sha256": "3394d1a8c8159b8ad4a09b84fc5fa9554bab661915159997e00be99cb7a4fa2b"
+    },
+    {
+      "path": "host/voxel_columns.hpp",
+      "bytes": 1085,
+      "sha256": "c0f6e3f0892ac2ffd64f6e2fe5e304675abdbde555f3512ac2e1eeb54110c31c"
+    },
+    {
+      "path": "host/voxel_terrain.cpp",
+      "bytes": 10643,
+      "sha256": "c534eaf2c4b7c3579d14c795d98a0734dca5ab7f90eca23761362c8ddf16ecf1"
+    },
+    {
+      "path": "host/voxel_terrain.hpp",
+      "bytes": 982,
+      "sha256": "43ec3e5a8c1741569a7e0c6b1512178817e052867b6210882edb114e12243d6b"
+    },
+    {
+      "path": "host/voxel_water.hpp",
+      "bytes": 6212,
+      "sha256": "7ad0f417da19843e786f2c4ef8fe29d73ad34127a1d44780e3e00f8335f6a421"
     },
     {
       "path": "include/comanchecd/assets.hpp",
@@ -635,8 +665,8 @@
     },
     {
       "path": "include/comanchecd/spatial_presentation.hpp",
-      "bytes": 747,
-      "sha256": "e362bc208ee1b41e5ae7f7a901052d7ea79fb1f11cbab5cd8f86d00c065a4647"
+      "bytes": 800,
+      "sha256": "69736341fb465dfa5ea853512658f7cbf60b6cec40a50be8a3360a47a48e33d7"
     },
     {
       "path": "include/comanchecd/timing.hpp",
@@ -665,13 +695,13 @@
     },
     {
       "path": "PREVIEW.md",
-      "bytes": 29473,
-      "sha256": "30fdcca8090928581052ba111fa867fe20ceae4fd8dc68ffbec81dc60cfe01c7"
+      "bytes": 32520,
+      "sha256": "8437757fc09b73f15beb3e34a626b03688f2411c1d532e5bfe2785f6ab6f552c"
     },
     {
       "path": "README.md",
-      "bytes": 7361,
-      "sha256": "77f572efa7850bc6eabee2853d9c692c8db20327be30a56c44c032c8dbeee2ed"
+      "bytes": 8214,
+      "sha256": "f6e04ddca87634ed150c50cd521915892e008d592cbee9e63cd5efb04328b174"
     },
     {
       "path": "SDL2-LICENSE.txt",
@@ -1060,8 +1090,8 @@
     },
     {
       "path": "src/training.cpp",
-      "bytes": 42875,
-      "sha256": "529eb862f5d877019b4a4c267aa35c501c109f02aa83693d2851aa3087e93c79"
+      "bytes": 43061,
+      "sha256": "40ac9732b1ce102487ca33e93e2db1dea2763c453523a9e06a473bdaa2140fd3"
     },
     {
       "path": "src/video_clock.hpp",
@@ -1175,8 +1205,8 @@
     },
     {
       "path": "tests/controller_ui_host_tests.cpp",
-      "bytes": 9576,
-      "sha256": "bbab777abd558b49bdb57678eec491daad9f237ae35fa3750672b6c1e27fa5bc"
+      "bytes": 12513,
+      "sha256": "8b73e6ec322963fbf6493e29d3c07992cd32e008b89897c0cb567c1df6116701"
     },
     {
       "path": "tests/controller_work_tests.cpp",
@@ -1210,13 +1240,13 @@
     },
     {
       "path": "tests/display_host_tests.cpp",
-      "bytes": 8117,
-      "sha256": "9ddab01cbdaa5c1a2497724bfe2c672dee8d91d5dc67d9cffc01c26458d68b6f"
+      "bytes": 8193,
+      "sha256": "3769b8ff66e67228652b8077bcab7c07cd36d5dd23c2194e8c1c91d57db1fbf1"
     },
     {
       "path": "tests/display_settings_tests.cpp",
-      "bytes": 4502,
-      "sha256": "6801dd650255c6b98db15409487bc1a402bcb3ed74754106994ef5a5f1eba0a7"
+      "bytes": 5160,
+      "sha256": "5ff0ef52732801bf46648af12519192fa92da8021846b8c8b09303dbd2ed3c05"
     },
     {
       "path": "tests/effects_probe.cpp",
@@ -1280,8 +1310,8 @@
     },
     {
       "path": "tests/host_preferences_tests.cpp",
-      "bytes": 11507,
-      "sha256": "903df95a15fbfc22148db96c15be0415463eafbfcd76644f5d551f174b04ba6a"
+      "bytes": 13667,
+      "sha256": "4422fdb4dde766d13289c5f70f6ecb714005ba2a4f3a3b26877cbc30bab3ceeb"
     },
     {
       "path": "tests/irq7_wave_tests.cpp",
@@ -1310,8 +1340,8 @@
     },
     {
       "path": "tests/launch_options_tests.cpp",
-      "bytes": 2822,
-      "sha256": "ba1deb7880c9ca17af5a05cec9606ab264be2ded9feaccd559eb64c8cf354c74"
+      "bytes": 3022,
+      "sha256": "6ddb71a004312895b2790cacfc6833f7ff871ec46f48e15d7587c8f43ead09a3"
     },
     {
       "path": "tests/loading_clock.hpp",
@@ -1589,6 +1619,16 @@
       "sha256": "633c97cc6d7f628356f575add61b375bcf2978d779d7e1be7542581a75b80601"
     },
     {
+      "path": "tests/voxel_benchmark.cpp",
+      "bytes": 7825,
+      "sha256": "313a9d3f2b5abbb941afea17d47fb2e44d8be33bdb3fbdea466f63a417eb7372"
+    },
+    {
+      "path": "tests/voxel_tests.cpp",
+      "bytes": 18011,
+      "sha256": "4f7eb9975b78f45114088af7148c0c507b04e211c9d66b27c5accb6232492ef5"
+    },
+    {
       "path": "tests/weapons_tests.cpp",
       "bytes": 12105,
       "sha256": "ca51bdd53502b31577a2e06171502cdc17af1692ec98d7ba7f45af9c8e5b44b3"
@@ -1729,5 +1769,5 @@
       "sha256": "e61f5595beeb0514962c3453dc4569b7b551cd3dd774f5651666f3d3e50658d6"
     }
   ],
-  "base_commit": "6de500ac7cf686d24d9f099d1b9c3ddef3f7c3ef"
+  "base_commit": "64c3576d0fe203028a04174284bfd061f12a8333"
 }

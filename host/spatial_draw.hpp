@@ -27,5 +27,6 @@ void models(SpatialImage& image, const SpatialFrame& frame, const CameraView& vi
             const CameraProjection& projection, const EntityPoses& poses, const Colors& colors,
             double minimum_height = -std::numeric_limits<double>::infinity());
 void reflections(SpatialImage& image, SpatialImage& reflected, const SpatialFrame& frame, const CameraView& view,
-                 const CameraProjection& projection, const EntityPoses& poses, const Colors& colors);
+                 const CameraProjection& projection, const EntityPoses& poses, const Colors& colors,
+                 VoxelTerrain* voxel = nullptr);
 }

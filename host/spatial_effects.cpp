@@ -38,7 +38,7 @@ std::uint8_t Colors::sky_index(CameraVector direction) const {
 }
 
 void reflections(SpatialImage& image, SpatialImage& reflected, const SpatialFrame& frame, const CameraView& view,
-                 const CameraProjection& projection, const EntityPoses& poses, const Colors& colors) {
+                 const CameraProjection& projection, const EntityPoses& poses, const Colors& colors, VoxelTerrain* voxel) {
     if (!frame.effects.reflections) { return; }
     constexpr unsigned first_water_color = 251, water_colors = 4, no_surface = 256;
     constexpr unsigned reflection_downsample = 2;
@@ -85,15 +85,18 @@ void reflections(SpatialImage& image, SpatialImage& reflected, const SpatialFram
         mirror.frustum.up = -view.frustum.down;
         mirror.frustum.down = -view.frustum.up;
         const CameraProjection reflected_projection(mirror, reflected.width, reflected.height);
-        std::fill(reflected.depth.begin(), reflected.depth.end(), std::numeric_limits<float>::infinity());
-        for (unsigned y = 0; y < reflected.height; ++y) {
-            for (unsigned x = 0; x < reflected.width; ++x) {
-                reflected.pixels[std::size_t(y) * reflected.width + x] =
-                    colors.base[colors.sky_index(reflected_projection.ray(x + 0.5, y + 0.5))];
+        if (voxel) {
+            voxel->draw(reflected, frame, mirror, reflected_projection, colors, plane);
+        } else {
+            std::fill(reflected.depth.begin(), reflected.depth.end(), std::numeric_limits<float>::infinity());
+            for (unsigned y = 0; y < reflected.height; ++y) {
+                for (unsigned x = 0; x < reflected.width; ++x) {
+                    reflected.pixels[std::size_t(y) * reflected.width + x] =
+                        colors.base[colors.sky_index(reflected_projection.ray(x + 0.5, y + 0.5))];
+                }
             }
+            terrain(reflected, frame, mirror, reflected_projection, colors, plane);
         }
-        // Clip the submerged half-space while retaining terrain and model occlusion.
-        terrain(reflected, frame, mirror, reflected_projection, colors, plane);
         models(reflected, frame, mirror, reflected_projection, poses, colors, plane);
         for (unsigned y = 0; y < image.height; ++y) {
             for (unsigned x = 0; x < image.width; ++x) {

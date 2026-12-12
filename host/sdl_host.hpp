@@ -12,7 +12,7 @@
 #include <functional>
 
 namespace comanchecd::host {
-enum class SceneRendering { spatial, native };
+enum class SceneRendering { spatial, native, voxel };
 enum class CameraInterpolation { enabled, disabled };
 enum class HostFocus { active, inactive };
 
@@ -22,6 +22,7 @@ struct SdlHostOptions {
     ControllerTuning controller;
     ImageScaling scaling = ImageScaling::profile_default;
     SceneRendering scene_rendering = SceneRendering::spatial;
+    VoxelWater voxel_water = VoxelWater::original;
     CameraInterpolation interpolation = CameraInterpolation::enabled;
     ControllerBindings bindings;
     CockpitScaling cockpit_scaling = CockpitScaling::sharp;

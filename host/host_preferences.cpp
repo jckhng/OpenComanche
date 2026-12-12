@@ -166,8 +166,16 @@ std::string serialize(const SdlHostOptions& options) {
     case ImageScaling::linear: output << "scale=linear\n"; break;
     default: throw std::invalid_argument("Invalid host scaling preference");
     }
-    if (options.scene_rendering != SceneRendering::native && options.scene_rendering != SceneRendering::spatial) {
-        throw std::invalid_argument("Invalid host scene renderer preference");
+    switch (options.scene_rendering) {
+    case SceneRendering::native: output << "scene-renderer=native\n"; break;
+    case SceneRendering::spatial: output << "scene-renderer=spatial\n"; break;
+    case SceneRendering::voxel: output << "scene-renderer=voxel\n"; break;
+    default: throw std::invalid_argument("Invalid host scene renderer preference");
+    }
+    if (options.voxel_water == VoxelWater::ripples) {
+        output << "voxel-water=ripples\n";
+    } else if (options.voxel_water != VoxelWater::original) {
+        throw std::invalid_argument("Invalid voxel water preference");
     }
     if (options.interpolation != CameraInterpolation::enabled && options.interpolation != CameraInterpolation::disabled) {
         throw std::invalid_argument("Invalid host interpolation preference");
@@ -178,8 +186,7 @@ std::string serialize(const SdlHostOptions& options) {
     if (options.cockpit != CockpitPresentation::flat && options.cockpit != CockpitPresentation::spatial) {
         throw std::invalid_argument("Invalid cockpit presentation preference");
     }
-    output << "scene-renderer=" << (options.scene_rendering == SceneRendering::native ? "native" : "spatial") << '\n'
-        << "interpolation=" << (options.interpolation == CameraInterpolation::enabled ? "on" : "off") << '\n'
+    output << "interpolation=" << (options.interpolation == CameraInterpolation::enabled ? "on" : "off") << '\n'
         << "cockpit-scale=" << (options.cockpit_scaling == CockpitScaling::sharp ? "sharp" : "nearest") << '\n'
         << "cockpit=" << (options.cockpit == CockpitPresentation::spatial ? "spatial" : "flat") << '\n'
         << "steer-x=" << axis_name(options.bindings.horizontal) << '\n'

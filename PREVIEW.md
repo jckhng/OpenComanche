@@ -116,7 +116,8 @@ profile. Enhanced input uses SDL2's GameController API. [SDL2 controller documen
 | `--scale nearest\|linear\|integer` | integer | Image scaling and viewport policy |
 | `--renderer auto\|gpu\|cpu` | auto | Desktop GPU admission, required GPU or software world rendering |
 | `--aspect original\|widescreen` | widescreen | Desktop flight framing |
-| `--scene-renderer spatial\|native` | spatial | High-resolution world or recovered indexed presentation |
+| `--scene-renderer spatial\|voxel\|native` | spatial | Mesh terrain, desktop CPU voxel terrain or recovered indexed presentation |
+| `--voxel-water original\|ripples` | original | Original river colors or animated ripples on the C1 terrain |
 | `--interpolation on\|off` | on | Presentation-only camera and entity interpolation |
 | `--cockpit-scale nearest\|sharp` | sharp | Flat overlay sampling or mask-aware Scale2x edges |
 | `--cockpit flat\|spatial` | spatial | Flat artwork or an authored look-around cockpit |
@@ -309,12 +310,36 @@ OpenGL 3.2 renderer when available and falls back to CPU. `--renderer gpu`
 requires GPU support and reports initialization errors. `--renderer cpu`
 selects the software backend. The window title identifies the active backend.
 GPU terrain uses fixed world-aligned native-cell tiles and original height
-samples. CPU terrain uses stitched distance rings and bilinear vertex heights.
+samples. CPU mesh terrain uses stitched distance rings and bilinear vertex heights.
 Perspective texture sampling retains the original color-map density. Distance haze uses
 quarter/half RGB fog blends at the recovered distance-table boundaries.
 Panoramic and flat sky settings follow the selected scenery policy. SG models
 use depth-tested directional/animated billboards with their original frames,
 origins, transparency, mirroring, elevation tables and rotor layers.
+
+On the `voxel-hd` branch, `--scene-renderer voxel` samples terrain directly
+from the native height and color maps. Each screen column follows the world
+grid front to back. Rays intersect the tops and sides of individual cells
+so terrain edges stay in place as the camera moves. The original distance
+table still controls draw distance and haze.
+The CPU writes color and depth at the viewport resolution. SDL2 uploads
+the finished frame. Use `--renderer auto` or `--renderer cpu`. An explicit
+`--renderer gpu` conflicts with this mode. OpenXR keeps its own scene
+renderer when reading a shared desktop voxel preference.
+
+Try `--scene-renderer voxel --voxel-water ripples` in Oil Tank Holiday.
+This optional effect shades the painted river on the C1 color map. It uses
+zero elevation and the original teal palette to identify the river, darkens
+the water beside the banks and fades small ripples with distance. Ripples
+advance with flight ticks and freeze on pause. The effect changes only
+presentation. Maps with native water reflections retain their existing
+behavior. Use `--voxel-water original` to restore the saved default.
+
+The HD camera projects the terrain into the same view as the enhanced models.
+The original map resolution can produce visible steps on ridges and close
+ground. Fine distant edges can still shimmer. When the cockpit view holds still, the compositor
+reuses projected spans while sampling live instruments. Moving the look camera
+or resizing can cost more. Faithful mode retains the original indexed renderer.
 
 The default enhanced window is 1280×720. Widescreen fills wide windows with
 an expanded horizontal field of view while retaining vertical framing.

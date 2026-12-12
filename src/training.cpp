@@ -50,6 +50,7 @@ private:
     FlightController* previous_;
 };
 
+constexpr std::size_t terrain_color_payload = 3;
 struct TrainingResources {
     GameplaySetup setup;
     std::vector<GameplayPayload> payloads;
@@ -299,7 +300,7 @@ public:
         if (detail == PresentationDetail::spatial) {
             if (!spatial_resources) {
                 spatial_resources = std::make_shared<const SpatialResources>(SpatialResources{
-                    assets, presentation_tables, renderer.projection(), presentation_scenery, cockpit.hud_colors()});
+                    assets, presentation_tables, renderer.projection(), presentation_scenery, cockpit.hud_colors(), terrain_color_map});
             }
         } else {
             spatial_resources.reset();
@@ -349,6 +350,7 @@ public:
     CockpitImage presentation;
     std::vector<CockpitImage> intermediate_presentations;
     std::uint8_t terrain_variant;
+    std::string terrain_color_map;
     std::size_t demo_position() const { return playback.position; }
     bool demo_finished() const { return recording && playback.position == recording->inputs().size(); }
 
@@ -595,6 +597,7 @@ private:
               interrupt_target_->timer_interrupt(audio->cpu_work());
           }),
           terrain_variant(resources.setup.terrain_variant),
+          terrain_color_map(resources.payloads.at(terrain_color_payload).name),
           initial_setup(resources.setup),
           view_installation(installation), view_transfer(tables.transfer),
           cockpit(std::move(resources.cockpit), std::move(resources.cockpit_tables), flight.state(),

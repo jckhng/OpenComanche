@@ -2,6 +2,7 @@
 
 #include "comanchecd/presentation.hpp"
 #include "camera_view.hpp"
+#include "voxel_terrain.hpp"
 #include "spatial_geometry.hpp"
 #include "cockpit_scaling.hpp"
 
@@ -43,16 +44,20 @@ struct SpatialImage {
     SpatialGeometry* geometry = nullptr;
 };
 
+enum class TerrainMode { mesh, voxel };
+
 // CPU presentation backend. Rendering never advances the session or its devices.
 class SpatialRenderer {
 public:
+    explicit SpatialRenderer(TerrainMode mode = TerrainMode::mesh, VoxelWater water = VoxelWater::original);
     const SpatialImage& render(const SpatialFrame& frame, const SpatialCamera& camera,
                               const CockpitImage& overlay, unsigned width, unsigned height);
     const SpatialImage& render(const SpatialFrame& frame, const CameraView& view, const EntityPoses& poses,
                               const CockpitImage& overlay, unsigned width, unsigned height, CockpitScaling scaling);
-    const SpatialImage& render_world(const SpatialFrame& frame, const CameraView& view, const EntityPoses& poses,
-                                    const Palette& palette, unsigned width, unsigned height);
+    SpatialImage& render_world(const SpatialFrame& frame, const CameraView& view, const EntityPoses& poses,
+                               const Palette& palette, unsigned width, unsigned height);
 private:
     SpatialImage image_, reflected_;
+    std::unique_ptr<VoxelTerrain> voxel_;
 };
 }

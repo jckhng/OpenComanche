@@ -55,6 +55,7 @@ class SdlFlightHost::Impl {
 public:
     Impl(SdlHostOptions options, PreferencesWriter save) : scene_rendering(options.scene_rendering),
         interpolation(options.interpolation), cockpit_scaling(options.cockpit_scaling), cockpit(options.cockpit),
+        spatial_renderer(scene_rendering == SceneRendering::voxel ? TerrainMode::voxel : TerrainMode::mesh, options.voxel_water),
         profile(options.input), settings(options), save_preferences(std::move(save)) {
         audio_volume.set(options.volume);
         validate_frame_limit(options.frame_limit);
@@ -84,7 +85,7 @@ public:
         const auto aspect = options.aspect == ViewAspect::profile_default ?
             (enhanced ? ViewAspect::widescreen : ViewAspect::original) : options.aspect;
         settings.aspect = aspect;
-        if (enhanced && options.renderer != DesktopRenderer::cpu) {
+        if (enhanced && options.renderer != DesktopRenderer::cpu && scene_rendering != SceneRendering::voxel) {
 #ifdef COMANCHECD_OPENGL_DESKTOP
             try {
                 gpu = std::make_unique<GlDesktopPresenter>(scaling, aspect, options.pacing);
@@ -109,7 +110,7 @@ public:
             display = std::make_unique<SdlDisplay>(output_window(), options.frame_limit, options.window);
             request_save();
             controller = std::make_unique<SdlController>(options.controller_mappings, options.controller, options.bindings, options.calibration);
-            if (!gpu_available() && cockpit == CockpitPresentation::spatial && scene_rendering == SceneRendering::spatial) {
+            if (!gpu_available() && cockpit == CockpitPresentation::spatial && scene_rendering != SceneRendering::native) {
                 spatial_cockpit = std::make_unique<SpatialCockpit>();
             }
         }
@@ -627,7 +628,6 @@ public:
     CockpitPresentation cockpit;
     CockpitLook look;
     std::unique_ptr<SpatialCockpit> spatial_cockpit;
-    SpatialImage cockpit_image;
     bool look_available = false, looking = false, relative_mouse = false;
     CameraHistory camera_history;
     SpatialRenderer spatial_renderer;
@@ -705,7 +705,7 @@ AudioOutputTransform SdlFlightHost::audio_output_transform() const {
 }
 
 PresentationDetail SdlFlightHost::presentation_detail() const {
-    return impl_->profile == InputProfile::enhanced && impl_->scene_rendering == SceneRendering::spatial ?
+    return impl_->profile == InputProfile::enhanced && impl_->scene_rendering != SceneRendering::native ?
         PresentationDetail::spatial : PresentationDetail::indexed;
 }
 
@@ -724,15 +724,17 @@ void SdlFlightHost::present_snapshot(std::shared_ptr<const SessionPresentation> 
         impl_->camera_history.sample_entities(time) : entity_poses(*frame->spatial);
     const auto view = desktop_camera(camera, size.first, size.second);
     impl_->look_available = impl_->cockpit == CockpitPresentation::spatial && frame->spatial->cockpit_mode == 1;
+    auto world = view;
+    std::optional<CameraView> body;
+    if (impl_->look_available) {
+        const auto pose = impl_->look.pose();
+        world = eye_view(view, pose, view.frustum, 1);
+        body = cockpit_view(pose, view.frustum);
+    } else {
+        impl_->stop_look();
+    }
 #ifdef COMANCHECD_OPENGL_DESKTOP
     if (impl_->gpu) {
-        std::optional<CameraView> body;
-        auto world = view;
-        if (impl_->look_available) {
-            const auto pose = impl_->look.pose();
-            world = eye_view(view, pose, view.frustum, 1);
-            body = cockpit_view(pose, view.frustum);
-        } else { impl_->stop_look(); }
         const auto overlay = body ? SceneOverlay::none :
             impl_->cockpit_scaling == CockpitScaling::sharp ? SceneOverlay::sharp : SceneOverlay::nearest;
         impl_->gpu->present_scene(*frame->spatial, world, poses, frame->image, body, overlay, impl_->prompts ? &*impl_->prompts : nullptr);
@@ -740,31 +742,30 @@ void SdlFlightHost::present_snapshot(std::shared_ptr<const SessionPresentation> 
         return;
     }
 #endif
-    if (impl_->look_available) {
-        const auto pose = impl_->look.pose();
-        const auto looked = eye_view(view, pose, view.frustum, 1);
-        impl_->cockpit_image = impl_->spatial_renderer.render_world(*frame->spatial, looked, poses,
-            frame->image.palette, size.first, size.second);
-        impl_->spatial_cockpit->draw(impl_->cockpit_image, cockpit_view(pose, view.frustum), frame->image, *frame->spatial);
-        if (impl_->prompts) { composite_button_prompts(impl_->cockpit_image.pixels, size.first, size.second, *impl_->prompts); }
-        impl_->presenter->present_spatial(impl_->cockpit_image.pixels, size.first, size.second);
-        update_title(frame->flight, status);
-        return;
-    }
-    impl_->stop_look();
-    impl_->cockpit_image = impl_->spatial_renderer.render_world(*frame->spatial, view, poses,
+    auto& output = impl_->spatial_renderer.render_world(*frame->spatial, world, poses,
         frame->image.palette, size.first, size.second);
-    composite_cockpit(impl_->cockpit_image, frame->image, frame->spatial->scene_mask,
-        impl_->cockpit_scaling, OverlayLayout::centered);
-    if (impl_->prompts) { composite_button_prompts(impl_->cockpit_image.pixels, size.first, size.second, *impl_->prompts); }
-        impl_->presenter->present_spatial(impl_->cockpit_image.pixels, size.first, size.second);
+    if (body && impl_->scene_rendering == SceneRendering::voxel) {
+        impl_->spatial_cockpit->composite(output, *body, frame->image, *frame->spatial);
+    } else if (body) {
+        impl_->spatial_cockpit->draw(output, *body, frame->image, *frame->spatial);
+    } else {
+        composite_cockpit(output, frame->image, frame->spatial->scene_mask, impl_->cockpit_scaling, OverlayLayout::centered);
+    }
+    if (impl_->prompts) { composite_button_prompts(output.pixels, size.first, size.second, *impl_->prompts); }
+    impl_->presenter->present_spatial(output.pixels, size.first, size.second);
     update_title(frame->flight, status);
 }
 
 void SdlFlightHost::update_title(const FlightState& state, const std::string& status) {
     std::ostringstream title;
-    title << (impl_->profile == InputProfile::enhanced ? (impl_->gpu_available() ? "OpenComanche enhanced GPU | " : "OpenComanche enhanced CPU | ") : "Comanche CD | ")
-          << status;
+    if (impl_->profile != InputProfile::enhanced) {
+        title << "Comanche CD | ";
+    } else if (impl_->scene_rendering == SceneRendering::voxel) {
+        title << "OpenComanche voxel CPU | ";
+    } else {
+        title << (impl_->gpu_available() ? "OpenComanche enhanced GPU | " : "OpenComanche enhanced CPU | ");
+    }
+    title << status;
     if (impl_->display) {
         title << " | FPS " << impl_->display->limit_label()
               << " | vsync " << (impl_->settings.pacing == DisplayPacing::vertical_sync ? "on" : "off")

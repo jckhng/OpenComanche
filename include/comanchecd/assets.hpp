@@ -83,6 +83,7 @@ private:
     std::filesystem::path directory_;
     std::filesystem::path payload_directory_;
     std::vector<std::uint8_t> read(const std::string& name) const;
+    std::string mission_picture_name(const MissionFilename& field) const;
     StartupCampaign campaign_file(std::uint8_t campaign) const;
 };
 

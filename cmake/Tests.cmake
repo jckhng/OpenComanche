@@ -16,6 +16,7 @@ foreach(target
     controller_work_tests
     keyboard_tests
     pilot_tests
+    profile_tests
     assets_tests
     frontend_tests
     mission_tests
@@ -40,6 +41,7 @@ foreach(target
     weapons_tests
     options_tests
     debrief_tests
+    campaign_tests
     session_tests
     startup_input_tests
 )
@@ -49,6 +51,8 @@ foreach(target
 endforeach()
 
 target_include_directories(startup_input_tests PRIVATE src)
+target_include_directories(profile_tests PRIVATE host)
+target_include_directories(campaign_tests PRIVATE host)
 target_include_directories(session_tests PRIVATE host)
 find_package(Threads REQUIRED)
 target_link_libraries(presentation_tests PRIVATE Threads::Threads)

@@ -373,8 +373,18 @@ MusicPlaylist Installation::load_debrief_music(const MissionResources& resources
     return {{}, load_payload(mission_filename(field), PayloadKind::resource).bytes};
 }
 
+std::string Installation::mission_picture_name(const MissionFilename& field) const {
+    auto name = mission_filename(field);
+    // Maximum Afterburn names two .RLE pictures shipped as .DTA on the CD.
+    if ((name == "WIN3.RLE" || name == "LOSE3.RLE") && !std::filesystem::exists(directory_ / name) &&
+        (payload_directory_.empty() || !std::filesystem::exists(payload_directory_ / name))) {
+        return name == "WIN3.RLE" ? "WIN3.DTA" : "LOSE3.DTA";
+    }
+    return name;
+}
+
 FrontendPicture Installation::load_mission_picture(const MissionFilename& field) const {
-    return decode_frontend_picture(read(mission_filename(field)));
+    return decode_frontend_picture(read(mission_picture_name(field)));
 }
 
 FrontendPicture Installation::load_debrief(const MissionResources& resources, FrontendScene scene, MissionAudio& audio) const {
@@ -383,7 +393,7 @@ FrontendPicture Installation::load_debrief(const MissionResources& resources, Fr
     }
     constexpr unsigned filename_bytes = 13;
     const auto picture_slot = scene == FrontendScene::debrief_success ? 7u : 9u;
-    const auto name = mission_filename(resources[picture_slot]);
+    const auto name = mission_picture_name(resources[picture_slot]);
     const auto encoded = read(name);
     auto picture = decode_frontend_picture(encoded);
     auto& clock = audio.execution_clock();

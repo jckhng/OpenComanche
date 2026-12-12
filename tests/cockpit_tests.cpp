@@ -11,14 +11,14 @@ void require(bool value, const char* message) {
     }
 }
 
-std::vector<std::uint8_t> sprites(unsigned count) {
+std::vector<std::uint8_t> sprites(unsigned count, unsigned frame_bytes = 64) {
     const auto header = (count + 1) * 8;
-    std::vector<std::uint8_t> bytes(header + count * 64, 0);
+    std::vector<std::uint8_t> bytes(header + count * frame_bytes, 0);
     bytes[0] = 'S';
     bytes[1] = 'G';
     bytes[2] = static_cast<std::uint8_t>(count);
     for (unsigned frame = 1; frame <= count; ++frame) {
-        const auto source = header + (frame - 1) * 64;
+        const auto source = header + (frame - 1) * frame_bytes;
         bytes[frame * 8] = 4;
         bytes[frame * 8 + 1] = 1;
         for (unsigned byte = 0; byte < 4; ++byte) {
@@ -199,6 +199,47 @@ int main() {
                     ports[3] - ports[2] == 7 && ports[5] - ports[4] == 10 && ports[6] - ports[5] == 10 &&
                     ports[7] - ports[6] == 11,
                     "Marker save and overlay must push the fourth plane's pointer before its word OUT");
+
+            // At y=3 the last row of this bottom-up marker precedes the first VGA page.
+            std::fill(marker_entry.planes.begin(), marker_entry.planes.end(), 3);
+            auto edge_assets = assets;
+            constexpr unsigned entry_bytes = 8, marker_frame = 4, last_frame = 6;
+            constexpr unsigned width = 12, height = 9, pivot = 4;
+            edge_assets.console = sprites(last_frame, width * height);
+            for (unsigned index = marker_frame; index <= last_frame; ++index) {
+                edge_assets.console[index * entry_bytes] = width;
+                edge_assets.console[index * entry_bytes + 1] = height;
+                edge_assets.console[index * entry_bytes + 2] = pivot;
+                edge_assets.console[index * entry_bytes + 3] = pivot;
+            }
+            const auto data = edge_assets.console.begin() + (last_frame + 1) * entry_bytes;
+            std::fill(data, edge_assets.console.end(), 7);
+            marker_player.target.projection.x = 76;
+            marker_player.target.projection.y = 3;
+            std::vector<std::pair<CpuOperation, unsigned>> reference;
+            for (const auto page : {std::size_t(0), page_displacement}) {
+                marker_entry.back_page = static_cast<std::uint32_t>(page);
+                CockpitRenderer edge(edge_assets, marker_tables, marker_player, marker_entry);
+                edge.set_scene_tracking(true);
+                std::vector<std::pair<CpuOperation, unsigned>> operations;
+                const CpuWorkSink account = [&](CpuOperation op, unsigned count) { operations.emplace_back(op, count); };
+                edge.draw_instruments(frame, {}, marker_player, {}, {}, 1, {}, nullptr, account);
+                const auto column = (marker_player.target.projection.x * 2 - pivot) / plane_count;
+                require(edge.surface().read(0, page + column) == 7 &&
+                        edge.surface().read(0, plane_bytes - line_stride + column) == 3,
+                        "Top-edge marker must keep visible pixels without wrapping to the end of a plane");
+                if (page != 0) {
+                    require(edge.surface().read(0, page - line_stride + column) == 7,
+                            "A marker above the second page still addresses planar memory");
+                }
+                edge.prepare_frame(account);
+                require(edge.surface().bytes() == marker_entry.planes, "Marker restore must undo every visible write");
+                if (page == 0) {
+                    reference = operations;
+                } else {
+                    require(operations == reference, "Off-plane marker rows must retain all original CPU and port work");
+                }
+            }
         }
 
         CockpitEntry flashing_entry;

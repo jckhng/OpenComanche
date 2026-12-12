@@ -23,6 +23,30 @@ constexpr auto preferences_debounce = std::chrono::milliseconds(250);
 constexpr auto preferences_retry = std::chrono::seconds(2);
 constexpr std::array<unsigned, 9> frame_rate_presets{30, 60, 75, 90, 120, 144, 165, 240, 360};
 
+// A press queued alongside focus loss could otherwise reach a menu after resume.
+// Preserve break codes, including their extended prefixes, for keys already held.
+void cancel_pending_presses(HostInput& input) {
+    constexpr std::uint8_t extended = 0xe0, released = 0x80;
+    auto out = input.scan_bytes.begin();
+    bool prefix = false;
+    for (const auto scan : input.scan_bytes) {
+        if (scan == extended) {
+            prefix = true;
+            continue;
+        }
+        if (scan & released) {
+            if (prefix) { *out++ = extended; }
+            *out++ = scan;
+        }
+        prefix = false;
+    }
+    input.scan_bytes.erase(out, input.scan_bytes.end());
+    input.keys.clear();
+    input.pressed = {};
+    input.controls.weapon = WeaponSelection::unchanged;
+    input.key_pressed = input.escape = input.abort_mission = input.reset = false;
+}
+
 template<class T, void (*Destroy)(T*)>
 using SdlPointer = std::unique_ptr<T, decltype(Destroy)>;
 }
@@ -425,6 +449,7 @@ public:
         held.fill(false);
         suppressed.fill(false);
         if (controller) { controller->set_focus(false); flush_controller_keys(input); }
+        if (profile == InputProfile::enhanced) { cancel_pending_presses(input); }
         input.pause = PauseAction::pause;
     }
 

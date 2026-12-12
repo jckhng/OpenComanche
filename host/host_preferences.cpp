@@ -1,16 +1,13 @@
 #include "host_preferences.hpp"
+#include "profile_save.hpp"
 
-#include <atomic>
-#include <chrono>
 #include <fstream>
 #include <iterator>
 #include <sstream>
-#include <system_error>
 
 namespace comanchecd::host {
 namespace {
 constexpr const char* preferences_file = "host-preferences.cfg";
-constexpr const char* preferences_backup = "host-preferences.cfg.bak";
 constexpr const char* preferences_version = "1";
 
 std::string trim(const std::string& value) {
@@ -195,31 +192,6 @@ std::string serialize(const SdlHostOptions& options) {
         << "bind.flight.righttrigger=" << action_name(options.bindings.triggers[1]) << '\n';
     return output.str();
 }
-
-// A private sibling directory keeps both staged files on the destination filesystem.
-class PendingPreferences {
-public:
-    explicit PendingPreferences(const std::filesystem::path& parent) {
-        static std::atomic<unsigned> counter{0};
-        constexpr unsigned maximum_attempts = 32;
-        for (unsigned attempt = 0; attempt < maximum_attempts; ++attempt) {
-            const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
-            directory_ = parent / (std::string(preferences_file) + ".pending-" + std::to_string(stamp) + "-" + std::to_string(counter++));
-            if (std::filesystem::create_directory(directory_)) { return; }
-        }
-        throw std::runtime_error("Cannot create a unique host preferences staging directory");
-    }
-    ~PendingPreferences() {
-        std::error_code ignored;
-        std::filesystem::remove(file(), ignored);
-        std::filesystem::remove(backup(), ignored);
-        std::filesystem::remove(directory_, ignored);
-    }
-    std::filesystem::path file() const { return directory_ / "preferences"; }
-    std::filesystem::path backup() const { return directory_ / "backup"; }
-private:
-    std::filesystem::path directory_;
-};
 }
 
 HostPreferences::HostPreferences(std::filesystem::path directory) : directory_(std::move(directory)) {}
@@ -242,16 +214,6 @@ void HostPreferences::write(const SdlHostOptions& options) const {
     const auto text = serialize(options);
     const auto path = directory_ / preferences_file;
     if (std::filesystem::exists(path) && serialize(read()) == text) { return; }
-    std::filesystem::create_directories(directory_);
-    const PendingPreferences pending(directory_);
-    std::ofstream output(pending.file(), std::ios::binary | std::ios::trunc);
-    output.write(text.data(), static_cast<std::streamsize>(text.size()));
-    output.close();
-    if (!output) { throw std::runtime_error("Cannot save host preferences"); }
-    if (std::filesystem::exists(path)) {
-        std::filesystem::copy_file(path, pending.backup());
-        std::filesystem::rename(pending.backup(), directory_ / preferences_backup);
-    }
-    std::filesystem::rename(pending.file(), path);
+    detail::save_profile(directory_, preferences_file, text.data(), text.size());
 }
 }

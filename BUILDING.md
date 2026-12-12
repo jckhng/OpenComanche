@@ -11,7 +11,7 @@ are required only for `COMANCHECD_BUILD_OPENXR=ON`.
 
 ## Windows x64
 
-The desktop candidate Windows toolchain is MinGW-w64 GCC 13.2.0 with SDL2 2.32.10.
+The v0.2.0 Windows toolchain is MinGW-w64 GCC 13.2.0 with SDL2 2.32.10.
 Use the SDL2 development package matching your compiler and architecture.
 Place CMake and the compiler tools on PATH. Set `SDL2_DIR` to your SDK's
 directory containing SDL2Config.cmake.
@@ -34,7 +34,7 @@ shared SDL2 DLL beside the player.
 
 ## Linux x86-64
 
-Desktop candidate Linux qualification uses GCC 9.4 and SDL2 2.0.10 on Ubuntu 20.04 under WSL.
+Linux testing for v0.2.0 used GCC 9.4 and SDL2 2.0.10 on Ubuntu 20.04 under WSL.
 Install your distribution's C++ toolchain, CMake, pkg-config and SDL2 development
 package. On Debian/Ubuntu, the package names are build-essential, cmake,
 pkg-config, libsdl2-dev and libgl1-mesa-dev for GPU desktop rendering.
@@ -72,7 +72,7 @@ Set `COMANCHECD_BUILD_OPENXR=ON` and provide
 `COMANCHECD_OPENXR_INCLUDE_DIR` to add `comanche_openxr`. That executable
 selects headset presentation automatically. `COMANCHECD_BUILD_ENHANCED=OFF`
 can omit the enhanced desktop executable while building XR support.
-Install copies each configured player, notices and buildable source. Candidate
+Install copies each configured player, notices and buildable source. Release
 archives include the complete source snapshot and per-file manifests.
 
 The executable determines its mode. Matching legacy `--mode`/`--xr on`
@@ -92,7 +92,13 @@ repository root, substituting your directories. Use `.exe` on Windows.
 ```sh
 ./build/viewer_tests /path/to/installed/COMANCHE /path/to/cd/COMANCHE
 ./build/session_tests /path/to/installed/COMANCHE /path/to/cd/COMANCHE
+./build/campaign_tests /path/to/installed/COMANCHE /path/to/cd/COMANCHE ./fresh-test-profile
 ```
+
+The campaign check needs a new directory under an existing parent. It drives
+all 100 briefings and success debriefs with controlled flight results, checks
+locks and saves, then launches and aborts missions with the completed profile.
+These checks cover progression separately from flying the missions to victory.
 
 Installation produces the player, notices and matching source.
 
@@ -106,16 +112,17 @@ Build and test artifacts belong in ignored output directories.
 
 ## Enhanced input and experimental OpenXR
 
-Run `comanche_enhanced` to enable experimental SDL2 GameController input
+Run `comanche_enhanced` to enable SDL2 GameController input
 and presentation options. PREVIEW.md describes stick
 tuning, high-resolution terrain/model presentation, camera interpolation,
-integer/filtered scaling and the fullscreen shortcut. Physical
-controller, fullscreen and high-DPI qualification remains open.
+integer/filtered scaling and the fullscreen shortcut. The Windows hardware
+playtest covered controller calibration, reconnect and fullscreen. Dedicated
+high-DPI and physical Linux desktop tests remain open.
 
 The optional OpenXR host supports tracked stereo rendering, frame submission
 and a spatial cockpit through SDL2/OpenGL. It requires independently installed
 Khronos SDK headers. VR development is deferred pending further physical
-testing. See PREVIEW.md for build options. The desktop candidate archives contain the faithful and enhanced players.
+testing. See PREVIEW.md for build options. The desktop archives include both players.
 OpenXR is available through the experimental source-build option.
 
 ## Keyboard mission smoke test
@@ -134,14 +141,32 @@ and brakes toward a stand-off range even without a target lock. Unit regressions
 cover lost-lock braking, pursuit changes and keyboard press/release scheduling.
 Keep generated profiles and traces outside the source tree.
 
+## Reproducing the v0.2.0 players
+
+For a byte comparison, use the toolchains above and a Release build with
+diagnostics disabled. The release used Ninja on Windows and Unix Makefiles
+on Linux. MinGW embeds the link time in each executable. To reproduce the
+Windows timestamps, configure a fresh build with `-G Ninja` and build the
+two targets separately in a new PowerShell session.
+
+```powershell
+$env:SOURCE_DATE_EPOCH = '1797089625'
+cmake --build build --target comanche_faithful --parallel
+$env:SOURCE_DATE_EPOCH = '1797089626'
+cmake --build build --target comanche_enhanced --parallel
+```
+
+Compare each executable with its entry in the ZIP's `manifest.json`.
+The release checksums cover the packaged ZIPs.
+
 ## Source and redistribution
 
-SOURCE_MANIFEST.json identifies the candidate version, frozen feature commit
-and source-file hashes, excluding the manifest itself. Its baseline release
-and archive hashes identify the earlier RC10 snapshot. Each runtime ZIP has
-a separate `manifest.json` identifying its source commit and file hashes.
+SOURCE_MANIFEST.json identifies the build version and source-file hashes,
+excluding the manifest itself. Its baseline release and archive hashes
+identify the earlier RC10 snapshot. Each runtime ZIP has a separate
+`manifest.json` identifying its source snapshot and file hashes.
 Canonical work accounting and simulation are shared across host modes.
-Spatial observation hooks are opt-in. Candidate ZIPs contain matching source
+Spatial observation hooks are opt-in. Release ZIPs contain matching source
 and notices. The published RC10 tag retains its earlier source snapshot.
 
 Player-supplied game files, native profiles, captures, SDKs and local build

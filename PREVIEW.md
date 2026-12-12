@@ -1,16 +1,16 @@
-# OpenComanche enhanced desktop candidate
+# OpenComanche desktop players
 
-Release candidate **0.2.0-preview1-rc1** is a C++17/SDL2 reimplementation
+OpenComanche **v0.2.0** is a C++17/SDL2 reimplementation
 using your original Comanche CD installation and CD payloads. Start with Comanche Training, Oil Tank Holiday.
 That mission has a retained DOSBox-X comparison through objectives, debrief
 and pilot save. Five additional completed routes cover Flying Werewolves,
 Deadman's Grotto, Wing Leader, Siberian Chill and The Kilauea Encounter, with
 matching declared state, RNG, debrief, saves and mixed audio. All 100 missions
-have bounded native checks. Other selectable missions remain experimental.
+have bounded native checks. Full playthroughs beyond Comanche Training remain unverified.
 
 ## Run
 
-Desktop candidate archives provide `comanche_faithful` and
+Desktop archives provide `comanche_faithful` and
 `comanche_enhanced`, with `.exe` on Windows. Extract the Windows x64 or Linux
 x86-64 ZIP fully. Choose the executable for the desired mode. Optional
 source builds also provide the experimental `comanche_openxr` player.
@@ -43,9 +43,11 @@ On Linux, use the corresponding directories.
 ```
 
 The separate profile directory stores COMANCHE.NAM and COMANCHE.MNU. Existing
-records receive a .bak before replacement. Keep that directory outside the
-original installation and retain backups of valued profiles. A first launch
-uses the original installation's pilot/settings defaults.
+records receive a .bak before the staged replacement is published. Keep
+that directory outside the original installation and back up valued profiles.
+To restore a previous save, close the game, copy the profile directory to a
+safe location, then copy COMANCHE.NAM.bak over COMANCHE.NAM in the profile.
+A first launch uses the original installation's pilot/settings defaults.
 
 ## Controls
 
@@ -68,12 +70,10 @@ uses the original installation's pilot/settings defaults.
 | Window | Close | Exit |
 
 Focus loss pauses and releases held controls. Resume with P after returning.
-The default faithful input profile uses the keyboard. Views 2–5, J calibration,
-the M shortcut and legacy input-mode/peripheral settings are unavailable in this
-preview. They display a notice in the window title and retain the session.
-Use [ / ] and Space for the supported weapon selection and firing path.
-These notices are preview behavior. The corresponding DOS children still need
-recovery. Supported commands clear the notice.
+Faithful mode uses the keyboard. Views 2–5, J calibration, the M shortcut
+and legacy input-mode and peripheral settings are unavailable. The window
+title displays a notice until the next supported command. Use [ / ] to
+select a weapon and Space to fire.
 
 ## Enhanced SDL2 input
 
@@ -106,8 +106,7 @@ requires release before becoming a flight action. Returning focus or changing
 context requires neutral steering/trigger axes. An optional
 `--controller-mappings FILE` loads a platform-filtered SDL2 mapping database.
 The original DOS joystick settings remain separate from this host input
-profile. Physical controller qualification remains open. The mapping boundary
-uses SDL2's GameController API. [SDL2 controller documentation](https://wiki.libsdl.org/SDL2/SDL_GameControllerOpen)
+profile. Enhanced input uses SDL2's GameController API. [SDL2 controller documentation](https://wiki.libsdl.org/SDL2/SDL_GameControllerOpen)
 
 | Enhanced option | Default | Meaning |
 |---|---|---|
@@ -221,7 +220,7 @@ file as `host-preferences.cfg.bak`.
 
 Host preferences have a separate file and lifetime from the DOS pilot/settings
 records. Faithful launches use their existing keyboard and DOS settings route.
-Physical remapped-controller qualification remains open.
+A Windows playtest verified an additional target binding on an Xbox One controller.
 
 ## In-game controller setup
 
@@ -363,11 +362,11 @@ reduce CPU rendering work. Renderer performance depends on output resolution.
 Automated Windows and Linux checks cover spatial rendering, camera wrapping,
 compositor coverage and continuous indexed/spatial capture parity. SDL2 route
 checks cover pause, focus, settings, mission completion, debrief, save, restart
-and abort. Physical controller, fullscreen, high-DPI, interpolated-motion and new volume
-listening qualification remain open. The keyboard test pilot retains live
-objectives and brakes toward a stand-off range through target-lock loss.
-Completed threaded Windows GPU runs cover mission victory, controller/audio
-settings, debrief, save and restart. These runs use dummy audio.
+and abort. The enhanced player passed a Windows GPU playtest at 1920×1080
+and 75 Hz with fullscreen switching, mouse look, smooth motion, controller
+calibration, remapping, reconnect, audio level changes and profile reload.
+The test used an Xbox One controller and real audio output. Dedicated
+high-DPI and physical Linux desktop testing remain open.
 
 ## Spatial cockpit and look-around
 
@@ -459,7 +458,7 @@ launch-only. The desktop enhanced player shares the GPU renderer and offers
 its own automatic/GPU/CPU selection through `--renderer`.
 [Khronos frame submission](https://github.com/KhronosGroup/OpenXR-Guide/blob/main/chapters/frame_submission.md)
 
-## Preview limits
+## Compatibility and known limits
 
 - SDL2 prebuffers 100 ms of audio at startup and after clearing its queue.
   This host playback latency protects against renderer waits. The recovered
@@ -472,10 +471,20 @@ its own automatic/GPU/CPU selection through `--renderer`.
   intervals. Siberian Chill matches all 2,296 observed IRQ0 entry timestamps
   from first flight loop through first debrief. These comparisons condition
   the initial clock state and retain their recorded input calendars.
-- Oil Tank Holiday's continuous cold-entry audio, broader cold-menu timing,
-  final-mission victory/unlock and alternate-campaign progression remain
-  unqualified. Kilauea's loss comparison uses an initial progress fixture.
-- Keyboard bindings above describe the native preview. Original command and
+- Native campaign checks cover locks, controlled success debriefs and
+  launch/abort returns for all 100 missions.
+- An automated pilot flew all ten Comanche Training missions to victory on
+  Windows and Linux under WSL. Two fresh profiles per platform covered a
+  loss and retry in Mayan Malay and a second run with ten straight wins.
+  Saves, backups and per-tick mixed audio matched across platforms after
+  each mission. These runs start at the pilot menu and reload between missions.
+  DOS comparisons of final unlocks remain open. The Kilauea loss comparison
+  uses an initial progress fixture.
+- Maximum Afterburn uses the CD's matching .DTA debrief pictures if its two
+  requested .RLE pictures are missing. Original DOS handling is unverified.
+- Continuous cold-entry audio in Oil Tank Holiday and broader cold-menu
+  timing remain unqualified.
+- Keyboard bindings above describe the desktop players. Original command and
   modal coverage is incomplete. Some settings effects remain unverified.
 - Rendering fidelity outside retained routes and broader hardware testing
   remain open.
@@ -487,8 +496,8 @@ pilot files local.
 ## Source and notices
 
 Each desktop archive includes matching source under `source/`, a per-file
-manifest and license notices. Its `manifest.json` identifies the candidate
-version and source commit. `source/SOURCE_MANIFEST.json` records source hashes.
+manifest and license notices. Its `manifest.json` identifies the build
+version and source snapshot. `source/SOURCE_MANIFEST.json` records source hashes.
 Build with CMake 3.16+,
 a C++17 compiler and SDL2 development files.
 

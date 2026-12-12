@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.2.0 — 2026-12-13
+
+Stable desktop release for Windows x64 and Linux x86-64. Both archives
+include the faithful and enhanced players, source and notices. Supply your
+own Comanche CD data. OpenXR remains experimental and source-only.
+
+The faithful player keeps the indexed display and DOS keyboard controls.
+Enhanced adds widescreen rendering, an interpolated view, mouse look,
+controller setup and per-profile display and audio settings.
+
+### Fixes since RC1
+
+- Fix a cockpit crash in Mayan Malay when the target marker crosses the
+  top of video memory. Keep the visible rows and the original transfer timing.
+- Prevent pending enhanced key presses from changing the settings tab after
+  focus loss and resume. Preserve key releases for the DOS keyboard state.
+- Fix the success and failure debriefs for Maximum Afterburn. Use the CD's
+  WIN3.DTA and LOSE3.DTA pictures when the requested .RLE files are absent.
+  This is a compatibility fallback. Original DOS failure handling is unverified.
+- Stage pilot and menu saves beside the destination. Back up the previous
+  record before publishing the replacement. A failed backup leaves the live
+  file intact.
+- Add campaign checks for restricted missions, setbacks, final victories,
+  saved progress and restart. The optional CD test supplies controlled victory
+  results, then launches and aborts every mission through the native session.
+
+### Verification and limits
+
+- Two automated Comanche Training runs per platform covered all ten
+  victories, a loss and retry, progression and restart.
+  Windows and Linux under WSL produced identical saves, backups and mixed
+  audio for each route. Full playthroughs of other operations remain open.
+- All 66 Windows tests and 65 Ubuntu 20.04 tests passed. The virtual-controller
+  test requires a newer SDL2 and passed separately on Ubuntu 24.04.
+- A Windows playtest verified fullscreen, cockpit movement, calibration,
+  reconnect, remapping, volume changes, audio timing, victory and restart.
+  Dedicated high-DPI and physical Linux desktop testing remain open.
+- See [compatibility and known limits](https://github.com/jckhng/OpenComanche/blob/v0.2.0/PREVIEW.md#compatibility-and-known-limits)
+  for the supported CD version, incomplete commands and DOS comparison scope.
+
 ## 0.2.0-preview1-rc1 — 2026-11-17
 
 Feature-frozen enhanced desktop candidate for Windows x64 and Linux x86-64.

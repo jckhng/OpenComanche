@@ -9,6 +9,7 @@ namespace comanchecd {
 namespace {
 constexpr std::size_t scene_copy_rows = 182;
 constexpr std::uint8_t transparent_picture = 255;
+constexpr std::uint8_t target_marker_sprite = 4;
 
 void instructions(const CpuWorkSink& work, unsigned count) {
     if (work) { work(CpuOperation::instructions, count); }
@@ -228,7 +229,8 @@ void CockpitRenderer::console(std::uint8_t number, std::int32_t x, std::uint8_t 
 void CockpitRenderer::overlay(std::uint8_t number, std::int32_t x, std::uint8_t y, const CpuWorkSink& work) {
     const auto item = sprite(assets_.console, number);
     auto source = item.source;
-    const auto origin_x = ((x - item.x_origin) >> 2) * 4;
+    const auto origin = state_.back_page + panel_offset_ + ((x - item.x_origin) >> 2) +
+                        (std::int32_t(y) + item.y_origin) * line_stride;
     instructions(work, 21);
     for (std::size_t row = 0; row < item.height; ++row) {
         for (unsigned plane = 0; plane < plane_count; ++plane) {
@@ -241,8 +243,10 @@ void CockpitRenderer::overlay(std::uint8_t number, std::int32_t x, std::uint8_t 
                 const auto color = assets_.console.at(source++);
                 if (color != 0) {
                     instructions(work, 1);
-                    pixel(origin_x + static_cast<std::int32_t>(column * 4 + plane),
-                          std::int32_t(y) + item.y_origin - static_cast<std::int32_t>(row), color);
+                    const auto offset = origin - row * line_stride + column;
+                    if (number != target_marker_sprite || offset < plane_bytes) {
+                        write_surface(offset, std::uint8_t(1u << plane), color);
+                    }
                 }
                 instructions(work, 2);
             }
@@ -450,8 +454,11 @@ void CockpitRenderer::restore_marker(const CpuWorkSink& work) {
                 if (work) { work(CpuOperation::repeat_copy_bytes, static_cast<unsigned>(marker.width)); }
                 instructions(work, 1);
                 for (std::size_t column = 0; column < marker.width; ++column) {
-                    write_surface(marker.origin - row * line_stride + column, std::uint8_t(1u << plane),
-                                   marker.pixels.at(source), marker.coverage.empty() ? 0 : marker.coverage.at(source));
+                    const auto offset = marker.origin - row * line_stride + column;
+                    if (offset < plane_bytes) {
+                        write_surface(offset, std::uint8_t(1u << plane), marker.pixels.at(source),
+                                      marker.coverage.empty() ? 0 : marker.coverage.at(source));
+                    }
                     ++source;
                 }
             }
@@ -1033,16 +1040,19 @@ void CockpitRenderer::target_marker(const FlightState& player, const CpuWorkSink
             if (work) { work(CpuOperation::repeat_copy_bytes, static_cast<unsigned>(marker.width)); }
             instructions(work, 1);
             for (std::size_t column = 0; column < marker.width; ++column) {
-                marker.pixels.push_back(surface_.read(plane, marker.origin - row * line_stride + column));
+                // 288ff subtracts a full stride from a linear address. Top rows can
+                // precede VGA memory. Keep their transfer slots without wrapping them.
+                const auto offset = marker.origin - row * line_stride + column;
+                marker.pixels.push_back(offset < plane_bytes ? surface_.read(plane, offset) : 0);
                 if (!scene_coverage_.empty()) {
-                    marker.coverage.push_back(scene_at(plane, marker.origin - row * line_stride + column));
+                    marker.coverage.push_back(offset < plane_bytes ? scene_at(plane, offset) : 0);
                 }
             }
         }
         instructions(work, 3);
     }
     instructions(work, 1 + 3);
-    overlay(4, x, y, work);
+    overlay(target_marker_sprite, x, y, work);
     instructions(work, 1);
 }
 void CockpitRenderer::apply_settings(const MenuSettings& settings) {

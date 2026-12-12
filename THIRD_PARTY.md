@@ -29,7 +29,7 @@ reference; the current build does not link it. SDL2 remains the desktop host
 dependency. Original game data is user-supplied and is not included in source
 or native build archives.
 
-The Windows preview statically links GCC and MinGW-w64 runtime libraries.
+The Windows release statically links GCC and MinGW-w64 runtime libraries.
 Pinned toolchain license texts and provenance are retained in
 [third_party/toolchain](third_party/toolchain/README.md). SDL2's notice is
 retained in [third_party/SDL2-LICENSE.txt](third_party/SDL2-LICENSE.txt).

@@ -132,11 +132,18 @@ int main() {
         SDL_Event focus{};
         focus.type = SDL_WINDOWEVENT;
         focus.window.event = SDL_WINDOWEVENT_FOCUS_LOST;
+        key(SDL_KEYDOWN, SDL_SCANCODE_LEFT);
+        host.poll();
+        key(SDL_KEYUP, SDL_SCANCODE_LEFT);
+        key(SDL_KEYDOWN, SDL_SCANCODE_RIGHT);
         key(SDL_KEYDOWN, SDL_SCANCODE_SPACE);
         SDL_PushEvent(&focus);
         input = host.poll();
         require(input.pause == PauseAction::pause && !input.pressed.fire && !input.controls.fire,
                 "Focus loss must cancel a buffered enhanced press in the same poll");
+        require(input.keys.empty() && !input.key_pressed &&
+                input.scan_bytes == std::vector<std::uint8_t>{0xe0, 0xcb, 0xb9, 0xe0, 0xcd},
+                "Focus loss must retain releases without replaying Right or Space into the next menu");
         key(SDL_KEYDOWN, SDL_SCANCODE_SPACE, 1);
         require(!host.poll().controls.fire, "Returning focus must ignore repeat-only input until release");
         key(SDL_KEYUP, SDL_SCANCODE_SPACE);

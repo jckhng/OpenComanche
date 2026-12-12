@@ -1,8 +1,8 @@
 {
-  "version": "0.2.0-preview1-rc1",
+  "version": "0.2.0",
   "branch": "enhanced-sdl2",
   "baseline_release": "v0.1.0-preview1-rc10",
-  "qualification": "Feature-frozen enhanced desktop release candidate. Faithful compatibility regressions retained. Experimental OpenXR source build. See PREVIEW.md for qualification limits.",
+  "qualification": "Stable Windows and Linux desktop release. See PREVIEW.md for compatibility, test coverage and known limits. OpenXR is experimental and source-only.",
   "baseline_runtime_archives": {
     "comanche-preview1-rc10-windows.zip": "7d91b5b68cc54fc40919e0068a4a40612d924e9435d5cc4e0e7ef2fd5fb9a9d2",
     "comanche-preview1-rc10-linux.zip": "58c6268be1b70364bf1162fa774a486bc1cdc714c8b7c4fa37917e585bc67a9d"
@@ -25,13 +25,13 @@
     },
     {
       "path": "BUILDING.md",
-      "bytes": 6612,
-      "sha256": "4d57e33248b1aa9f0d9af6c290990b0b3c9ff1d799c4fc5a33445792ab8adb9e"
+      "bytes": 7714,
+      "sha256": "6eed18f0c31dc44013233bbf2740959b035e8ae7c1e42d26ff2fcb2c8b713233"
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 8124,
-      "sha256": "c136b11c07b1a6611f06b04901b0fd87244cdd8c7dffebe75d8836d3b31097d4"
+      "bytes": 10399,
+      "sha256": "c014d0559d31526075a8d0a7c76933e3fbda040546672ced426bcc56bc6b18ab"
     },
     {
       "path": "cmake/Diagnostics.cmake",
@@ -65,8 +65,8 @@
     },
     {
       "path": "cmake/Tests.cmake",
-      "bytes": 1342,
-      "sha256": "8d064104262e68400b1fd22c8359e8b43f8b2c47c84ff0e8fca8783423bfcf41"
+      "bytes": 1494,
+      "sha256": "0d8041a75d6bf2106ba6f24d1f07b8f1794fd2df2f6b7e2a909b1c8fd953f922"
     },
     {
       "path": "CMakeLists.txt",
@@ -235,8 +235,8 @@
     },
     {
       "path": "host/host_preferences.cpp",
-      "bytes": 13045,
-      "sha256": "801a3bfce74afca4f58858ba44e1ccd899fdb0218e9cc861a64aa372cf1d5336"
+      "bytes": 11179,
+      "sha256": "b57fac3c57515d0c7b9d3a26db4731087c5ec943d2caaff07eac634e9d9a3899"
     },
     {
       "path": "host/host_preferences.hpp",
@@ -345,8 +345,13 @@
     },
     {
       "path": "host/profile.hpp",
-      "bytes": 1887,
-      "sha256": "602285b55aceafd3fee6a4ea074af2ab0999ad7eec92684304c560b2c4779c3e"
+      "bytes": 1459,
+      "sha256": "81eca24d8a029b2978c595b295a398048fe00bffb761b6f4b90b8396d151c02b"
+    },
+    {
+      "path": "host/profile_save.hpp",
+      "bytes": 2311,
+      "sha256": "cf1d13e69e12481532f29eaf0b82045e2e1de33fbd6dfc783879cb9c42b2bdb7"
     },
     {
       "path": "host/sdl_audio.cpp",
@@ -385,8 +390,8 @@
     },
     {
       "path": "host/sdl_host.cpp",
-      "bytes": 40213,
-      "sha256": "323a5cc7569aa8a16a4d64df6b2d67f01e4a16c0a0d01dcfb9351eca3680de4b"
+      "bytes": 41164,
+      "sha256": "b16630d5e59cb77070a7a0ccd94a18fb41cf7fd12abf95c5229214065fa282ca"
     },
     {
       "path": "host/sdl_host.hpp",
@@ -440,8 +445,8 @@
     },
     {
       "path": "host/settings_profile.hpp",
-      "bytes": 1625,
-      "sha256": "7f25689f7c2a1fa15760d409ae6cedd8518e90b9479ea44152e96c8f17f8a007"
+      "bytes": 1314,
+      "sha256": "c4ba48992e5a51a696ef92070f0b3956e5eaac3defbf2da14cfac9dcb3c092d3"
     },
     {
       "path": "host/spatial_cockpit.cpp",
@@ -510,8 +515,8 @@
     },
     {
       "path": "include/comanchecd/assets.hpp",
-      "bytes": 3707,
-      "sha256": "d0de2b801ea219d518fc698eb54c2682c970db4cdcbbcb9cab0d1ce5318569f6"
+      "bytes": 3782,
+      "sha256": "54c782e120fc2fe49e380c4960491248387cc763445152ef07880b9b4dc34d5a"
     },
     {
       "path": "include/comanchecd/audio.hpp",
@@ -660,13 +665,13 @@
     },
     {
       "path": "PREVIEW.md",
-      "bytes": 28916,
-      "sha256": "9fd7e4b6c2afc4fcb50847786f6452b6b572cb3ea354e320e98258434b657598"
+      "bytes": 29473,
+      "sha256": "30fdcca8090928581052ba111fa867fe20ceae4fd8dc68ffbec81dc60cfe01c7"
     },
     {
       "path": "README.md",
-      "bytes": 7052,
-      "sha256": "047eab14852f1a07c9c9324d2727dfbbce7713fe75c390e9360213a39d96dbc9"
+      "bytes": 7361,
+      "sha256": "77f572efa7850bc6eabee2853d9c692c8db20327be30a56c44c032c8dbeee2ed"
     },
     {
       "path": "SDL2-LICENSE.txt",
@@ -675,8 +680,8 @@
     },
     {
       "path": "src/assets.cpp",
-      "bytes": 30926,
-      "sha256": "377a0c622bfe60cbd001df9d7408c0ec151a758e490c3ebc9bf9de9ebf87fb09"
+      "bytes": 31431,
+      "sha256": "43b0c9d43f11de837eed7f2a6dd2bafd655a498acdcd330d8ee899526dc46e05"
     },
     {
       "path": "src/audio.cpp",
@@ -730,8 +735,8 @@
     },
     {
       "path": "src/cockpit.cpp",
-      "bytes": 49632,
-      "sha256": "f57a65cde69e34bf82ccb7a5c9605f8331e8380aae5b1eee4af7b1b9c0a6f699"
+      "bytes": 50251,
+      "sha256": "0bf0939576e927a62b8e727441d9e4cd9246a35f9509ec3fe65dc4e277bc96a6"
     },
     {
       "path": "src/color_metric.hpp",
@@ -1114,6 +1119,11 @@
       "sha256": "9f23829ab3d96aa7aa028e5edb8846c037c47b304e13556b3d737c58685cf133"
     },
     {
+      "path": "tests/campaign_tests.cpp",
+      "bytes": 10061,
+      "sha256": "1bfb6ba2a21ea0052b9b4f414c5008f8f18d36d4f61455e4b53ae772fc233a96"
+    },
+    {
       "path": "tests/cinematic_probe.cpp",
       "bytes": 1899,
       "sha256": "ac30da8d9b860ce3f78491dbf0037bb1116db6055b16fab84e18da6b08180c88"
@@ -1125,8 +1135,8 @@
     },
     {
       "path": "tests/cockpit_tests.cpp",
-      "bytes": 15296,
-      "sha256": "414a2d095166485dbb9a3069d592d7956ae511b991271f3a34e9c85263b3d1b1"
+      "bytes": 18110,
+      "sha256": "d1f96a5d720fdc79e8eb784c700381446eca4715edaee859236c29549958b60a"
     },
     {
       "path": "tests/cold_audio_tests.cpp",
@@ -1220,8 +1230,8 @@
     },
     {
       "path": "tests/enhanced_host_tests.cpp",
-      "bytes": 14119,
-      "sha256": "c2c1f1b02eec9e7795a4af90b5e322af94f48e6447a8f1123ac86b06283c7a84"
+      "bytes": 14531,
+      "sha256": "c721d4883f620a6e8b22c82ba99afe2dacf0b5d128b8eea80cd16a0bcde9c091"
     },
     {
       "path": "tests/entity_clock_tests.cpp",
@@ -1444,6 +1454,11 @@
       "sha256": "f88ee22617cc1a5c4e773926938a5cbe8f1c2b2b4027992630151b7c88a7d3db"
     },
     {
+      "path": "tests/profile_tests.cpp",
+      "bytes": 3295,
+      "sha256": "8e25510b634cf11ec2653d4a0adcd9b400136dfb42941e222489d2c35e69a1ca"
+    },
+    {
       "path": "tests/render_probe.cpp",
       "bytes": 7149,
       "sha256": "cd026b741966fba25a0b5e20daed484ae1d464faf26641d2590ac99e07e86394"
@@ -1599,6 +1614,11 @@
       "sha256": "8e979d599a12ff587b51cb639c8e98267487e447c699457370930a50d8993216"
     },
     {
+      "path": "THIRD_PARTY.md",
+      "bytes": 2210,
+      "sha256": "d4faae6e4adb34bc2489b1e3d1a72a4abc1b63f34b9e4850c6879398f59a8069"
+    },
+    {
       "path": "third_party/dbopl/COPYING",
       "bytes": 17995,
       "sha256": "8674f5aabf4dd033831e7148a39184d8579e50c385da61a7d8bac6a5dd11c6da"
@@ -1707,12 +1727,7 @@
       "path": "third_party/ymfm/ymfm_pcm.h",
       "bytes": 13227,
       "sha256": "e61f5595beeb0514962c3453dc4569b7b551cd3dd774f5651666f3d3e50658d6"
-    },
-    {
-      "path": "THIRD_PARTY.md",
-      "bytes": 2210,
-      "sha256": "558a96cb9f7c0b587208c6640b101547018d7c5a44cffd40ceaa5a39ce0f2554"
     }
   ],
-  "frozen_features_commit": "cdd4428a6624341d68b5febdfcbc50cde2df05a6"
+  "base_commit": "6de500ac7cf686d24d9f099d1b9c3ddef3f7c3ef"
 }

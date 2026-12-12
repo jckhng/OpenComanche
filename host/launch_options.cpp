@@ -30,7 +30,7 @@ std::vector<std::string> launch_arguments(Application application,
                                         "comanche_enhanced or comanche_openxr for host options");
         }
         if (application == Application::openxr &&
-            (option == "--voxel-water" || (option == "--scene-renderer" && value == "voxel"))) {
+            (option == "--voxel-scale" || option == "--voxel-water" || (option == "--scene-renderer" && value == "voxel"))) {
             throw std::invalid_argument("Voxel terrain requires comanche_enhanced");
         }
         if (option == "--xr" || option.compare(0, 5, "--xr-") == 0) {

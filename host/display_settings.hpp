@@ -33,6 +33,7 @@ constexpr unsigned maximum_window_extent = 16384;
 
 void validate_frame_limit(const FrameLimit& limit);
 void validate_window_placement(const WindowPlacement& placement);
+FrameLimit step_frame_limit(FrameLimit limit, int step);
 FrameLimit parse_frame_limit(const std::string& text);
 std::string frame_limit_name(const FrameLimit& limit);
 WindowPlacement parse_window_size(const std::string& text, WindowPlacement placement);

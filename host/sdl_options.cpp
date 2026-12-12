@@ -62,6 +62,9 @@ SdlHostOptions parse_sdl_options(const std::vector<std::string>& arguments, SdlH
                 value == "gpu" ? DesktopRenderer::gpu : DesktopRenderer::cpu;
         } else if (option == "--aspect" && (value == "original" || value == "widescreen")) {
             options.aspect = value == "original" ? ViewAspect::original : ViewAspect::widescreen;
+        } else if (option == "--voxel-scale") {
+            options.voxel_scale = integer_option(value);
+            validate_voxel_scale(options.voxel_scale);
         } else if (option == "--voxel-water" && (value == "original" || value == "ripples")) {
             options.voxel_water = value == "ripples" ? VoxelWater::ripples : VoxelWater::original;
         } else if (option == "--scene-renderer" && value == "voxel") {

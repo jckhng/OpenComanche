@@ -43,6 +43,7 @@ int main() {
               {Application::enhanced, {"--xr-loader", "loader"}},
               {Application::openxr, {"--scene-renderer", "voxel"}},
               {Application::openxr, {"--voxel-water", "ripples"}},
+              {Application::openxr, {"--voxel-scale", "75"}},
               {Application::openxr, {"--xr", "off"}},
               {Application::openxr, {"--mode", "faithful"}}}) {
             bool rejected = false;

@@ -18,6 +18,9 @@ SdlHostOptions desktop_options(SdlHostOptions options) {
     options.frame_limit = {FrameLimitMode::unlimited};
     options.renderer = DesktopRenderer::cpu;
     options.cockpit = CockpitPresentation::flat;
+    if (options.scene_rendering == SceneRendering::voxel) {
+        options.scene_rendering = SceneRendering::spatial;
+    }
     return options;
 }
 }

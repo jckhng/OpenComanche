@@ -7,8 +7,9 @@
 
 namespace comanchecd::host {
 namespace {
-constexpr const char* preferences_file = "host-preferences.cfg";
-constexpr const char* preferences_version = "1";
+constexpr const char* legacy_file = "host-preferences.cfg";
+constexpr const char* preferences_file = "host-preferences-v2.cfg";
+constexpr const char* preferences_version = "2";
 
 std::string trim(const std::string& value) {
     const auto first = value.find_first_not_of(" \t\r");
@@ -64,7 +65,7 @@ std::string quote_mapping(const std::string& path) {
     return result + '"';
 }
 
-SdlHostOptions parse_preferences(const std::string& text, const std::filesystem::path& directory) {
+SdlHostOptions parse_preferences(const std::string& text, const std::filesystem::path& directory, const std::string& version) {
     SdlHostOptions options;
     options.input = InputProfile::enhanced;
     std::istringstream input(text);
@@ -80,7 +81,7 @@ SdlHostOptions parse_preferences(const std::string& text, const std::filesystem:
         const auto key = trim(line.substr(0, equal));
         auto value = trim(line.substr(equal + 1));
         if (key == "version") {
-            if (version_seen || value != preferences_version) { throw std::invalid_argument("Unsupported or duplicate host preferences version"); }
+            if (version_seen || value != version) { throw std::invalid_argument("Unsupported or duplicate host preferences version"); }
             version_seen = true;
             continue;
         }
@@ -98,12 +99,27 @@ SdlHostOptions parse_preferences(const std::string& text, const std::filesystem:
             throw std::invalid_argument("Host preferences line " + std::to_string(number) + ": " + error.what());
         }
     }
-    if (!version_seen) { throw std::invalid_argument("Host preferences require version=1"); }
+    if (!version_seen) { throw std::invalid_argument("Host preferences require version=" + version); }
     if (!options.controller_mappings.empty()) {
         auto path = std::filesystem::path(options.controller_mappings);
         if (path.is_relative()) { path = directory / path; }
         options.controller_mappings = std::filesystem::absolute(path).lexically_normal().string();
     }
+    return options;
+}
+
+SdlHostOptions load(const std::filesystem::path& directory, SceneRendering initial) {
+    const auto path = directory / preferences_file;
+    if (std::filesystem::exists(path)) {
+        return parse_preferences(read_text(path), directory, preferences_version);
+    }
+    const auto legacy = directory / legacy_file;
+    if (std::filesystem::exists(legacy)) {
+        return parse_preferences(read_text(legacy), directory, "1");
+    }
+    SdlHostOptions options;
+    options.input = InputProfile::enhanced;
+    options.scene_rendering = initial;
     return options;
 }
 
@@ -172,6 +188,8 @@ std::string serialize(const SdlHostOptions& options) {
     case SceneRendering::voxel: output << "scene-renderer=voxel\n"; break;
     default: throw std::invalid_argument("Invalid host scene renderer preference");
     }
+    validate_voxel_scale(options.voxel_scale);
+    output << "voxel-scale=" << options.voxel_scale << '\n';
     if (options.voxel_water == VoxelWater::ripples) {
         output << "voxel-water=ripples\n";
     } else if (options.voxel_water != VoxelWater::original) {
@@ -204,16 +222,15 @@ std::string serialize(const SdlHostOptions& options) {
 HostPreferences::HostPreferences(std::filesystem::path directory) : directory_(std::move(directory)) {}
 
 SdlHostOptions HostPreferences::read() const {
-    const auto path = directory_ / preferences_file;
-    if (std::filesystem::exists(path)) { return parse_preferences(read_text(path), directory_); }
-    SdlHostOptions options;
-    options.input = InputProfile::enhanced;
-    return options;
+    return load(directory_, SceneRendering::voxel);
 }
 
 SdlHostOptions HostPreferences::resolve(const std::vector<std::string>& arguments) const {
     auto options = parse_sdl_options(arguments);
-    if (options.input == InputProfile::enhanced) { options = parse_sdl_options(arguments, read()); }
+    if (options.input == InputProfile::enhanced) {
+        const auto initial = options.renderer == DesktopRenderer::gpu ? SceneRendering::spatial : SceneRendering::voxel;
+        options = parse_sdl_options(arguments, load(directory_, initial));
+    }
     return options;
 }
 

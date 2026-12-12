@@ -6,6 +6,7 @@
 #include "sdl_display.hpp"
 #include "controller_menu.hpp"
 #include "audio_menu.hpp"
+#include "graphics_menu.hpp"
 #include "spatial_renderer.hpp"
 #ifdef COMANCHECD_OPENGL_DESKTOP
 #include "gl_desktop_presenter.hpp"
@@ -18,10 +19,9 @@
 namespace comanchecd::host {
 namespace {
 constexpr double mouse_look_radians_per_pixel = 0.003;
-enum class SettingsPage { controller, audio };
+enum class SettingsPage { controller, audio, graphics };
 constexpr auto preferences_debounce = std::chrono::milliseconds(250);
 constexpr auto preferences_retry = std::chrono::seconds(2);
-constexpr std::array<unsigned, 9> frame_rate_presets{30, 60, 75, 90, 120, 144, 165, 240, 360};
 
 // A press queued alongside focus loss could otherwise reach a menu after resume.
 // Preserve break codes, including their extended prefixes, for keys already held.
@@ -84,7 +84,7 @@ public:
         settings.scaling = scaling;
         const auto aspect = options.aspect == ViewAspect::profile_default ?
             (enhanced ? ViewAspect::widescreen : ViewAspect::original) : options.aspect;
-        settings.aspect = aspect;
+        settings.aspect = active_aspect = aspect;
         if (enhanced && options.renderer != DesktopRenderer::cpu && scene_rendering != SceneRendering::voxel) {
 #ifdef COMANCHECD_OPENGL_DESKTOP
             try {
@@ -153,6 +153,8 @@ private:
         if (page == SettingsPage::controller) {
             controller_menu = std::make_unique<ControllerMenu>(controller_settings());
             controller_menu->update(controller->snapshot(), std::chrono::duration<double>(Clock::now() - epoch).count());
+        } else if (page == SettingsPage::graphics) {
+            graphics_menu = std::make_unique<GraphicsMenu>(settings);
         } else {
             audio_menu = std::make_unique<AudioMenu>(settings.volume);
         }
@@ -163,10 +165,11 @@ private:
 
     bool settings_event(const SDL_Event& event, HostInput& input) {
         if (!menu_active() && save_preferences && controller && external_focus == HostFocus::active &&
-                event.type == SDL_KEYDOWN && (event.key.keysym.scancode == SDL_SCANCODE_F3 || event.key.keysym.scancode == SDL_SCANCODE_F4) &&
+                event.type == SDL_KEYDOWN && event.key.keysym.scancode >= SDL_SCANCODE_F3 && event.key.keysym.scancode <= SDL_SCANCODE_F5 &&
                 (event.key.keysym.mod & KMOD_CTRL) != 0 && (event.key.keysym.mod & KMOD_ALT) == 0 &&
                 event.key.repeat == 0 && !held[event.key.keysym.scancode]) {
-            open_menu(input, event.key.keysym.scancode == SDL_SCANCODE_F3 ? SettingsPage::controller : SettingsPage::audio);
+            open_menu(input, event.key.keysym.scancode == SDL_SCANCODE_F3 ? SettingsPage::controller :
+                event.key.keysym.scancode == SDL_SCANCODE_F4 ? SettingsPage::audio : SettingsPage::graphics);
             menu_keys[event.key.keysym.scancode] = true;
             return true;
         }
@@ -183,7 +186,8 @@ private:
             if (event.type == SDL_KEYUP) { presentation_held[key] = false; return true; }
             if (external_focus == HostFocus::inactive || !window_focused) { return true; }
             controller_input = false;
-            if (((key == SDL_SCANCODE_F3 && controller_menu) || (key == SDL_SCANCODE_F4 && audio_menu)) &&
+            if (((key == SDL_SCANCODE_F3 && controller_menu) || (key == SDL_SCANCODE_F4 && audio_menu) ||
+                    (key == SDL_SCANCODE_F5 && graphics_menu)) &&
                     (event.key.keysym.mod & KMOD_CTRL) != 0 && event.key.repeat == 0) {
                 menu_command(ControllerMenuCommand::close);
                 return true;
@@ -228,11 +232,13 @@ private:
 
     void menu_command(ControllerMenuCommand command) {
         if (controller_menu) { controller_menu->command(command); }
+        else if (graphics_menu) { graphics_menu->command(command); }
         else { audio_menu->command(command); }
     }
 
     void menu_save_result(const std::string& error) {
         if (controller_menu) { controller_menu->save_result(error); }
+        else if (graphics_menu) { graphics_menu->save_result(error); }
         else { audio_menu->save_result(error); }
     }
 
@@ -242,7 +248,8 @@ private:
         }
         const bool save_controller = controller_menu && controller_menu->take_apply_request();
         const bool save_audio = audio_menu && audio_menu->take_apply_request();
-        if (save_controller || save_audio) {
+        const bool save_graphics = graphics_menu && graphics_menu->take_apply_request();
+        if (save_controller || save_audio || save_graphics) {
             auto candidate = settings;
             if (save_controller) {
                 const auto& configuration = controller_menu->settings();
@@ -250,6 +257,8 @@ private:
                 candidate.bindings = configuration.bindings;
                 candidate.calibration = configuration.calibration;
                 candidate.prompts = configuration.prompts;
+            } else if (save_graphics) {
+                graphics_menu->apply_to(candidate);
             } else {
                 candidate.volume = audio_menu->levels();
             }
@@ -259,7 +268,11 @@ private:
                 validate_controller_bindings(candidate.bindings);
                 validate_controller_calibration(candidate.calibration);
                 validate_volume(candidate.volume);
-                save_preferences(candidate);
+                if (save_graphics) {
+                    apply_graphics(candidate);
+                } else {
+                    save_preferences(candidate);
+                }
                 if (save_controller) { controller->configure(candidate.controller, candidate.bindings, candidate.calibration); }
                 audio_volume.set(candidate.volume);
                 settings = std::move(candidate);
@@ -267,6 +280,7 @@ private:
                 preferences_error.clear();
                 menu_save_result({});
             } catch (const std::exception& error) {
+                if (!gpu_available() && !presenter) { throw; }
                 menu_save_result(error.what());
                 SDL_Log("Host settings save failed (%s)", error.what());
             }
@@ -281,13 +295,15 @@ private:
             input.pause = PauseAction::pause;
             menu_pause_requested = true;
         }
-        const bool close = controller_menu ? controller_menu->close_requested() : audio_menu->close_requested();
+        const bool close = controller_menu ? controller_menu->close_requested() :
+            graphics_menu ? graphics_menu->close_requested() : audio_menu->close_requested();
         if (close && menu_pause_acknowledged) {
             for (std::size_t key = 0; key < menu_keys.size(); ++key) {
                 presentation_held[key] = presentation_held[key] || menu_keys[key];
             }
             controller_menu.reset();
             audio_menu.reset();
+            graphics_menu.reset();
             controller->set_focus(external_focus == HostFocus::active && window_focused);
             input.pause = resume_after_menu ? PauseAction::resume : PauseAction::pause;
         }
@@ -332,19 +348,28 @@ private:
         }
     }
 
-    void cycle_frame_limit() {
-        auto limit = settings.frame_limit;
-        if (limit.mode == FrameLimitMode::profile_default || limit.mode == FrameLimitMode::display) {
-            limit = {FrameLimitMode::fixed, frame_rate_presets.front()};
-        } else if (limit.mode == FrameLimitMode::unlimited) {
-            limit = {FrameLimitMode::display};
-        } else {
-            const auto next = std::upper_bound(frame_rate_presets.begin(), frame_rate_presets.end(), limit.rate);
-            limit = next == frame_rate_presets.end() ? FrameLimit{FrameLimitMode::unlimited} :
-                FrameLimit{FrameLimitMode::fixed, *next};
+    void apply_graphics(const SdlHostOptions& candidate) {
+        // A backend change needs a new window at startup. Other edits take
+        // effect on the current presenter once the save succeeds.
+        std::optional<SpatialRenderer> replacement;
+        if (scene_rendering == SceneRendering::voxel && candidate.voxel_water != settings.voxel_water) {
+            replacement.emplace(TerrainMode::voxel, candidate.voxel_water);
         }
-        display->set_limit(limit);
-        settings.frame_limit = limit;
+        const bool change_pacing = candidate.pacing != settings.pacing;
+        if (change_pacing) { toggle_vsync(); }
+        try {
+            save_preferences(candidate);
+        } catch (...) {
+            if (change_pacing) { toggle_vsync(); }
+            throw;
+        }
+        if (replacement) { spatial_renderer = std::move(*replacement); }
+        display->set_limit(candidate.frame_limit);
+    }
+
+    void cycle_frame_limit() {
+        settings.frame_limit = step_frame_limit(settings.frame_limit, 1);
+        display->set_limit(settings.frame_limit);
     }
 
     void toggle_vsync() {
@@ -359,9 +384,9 @@ private:
             // SDL 2.0.10 changes renderer pacing by recreating its presentation resources.
             presenter.reset();
             try {
-                presenter = std::make_unique<SdlPresenter>(window.get(), settings.scaling, pacing, settings.aspect);
+                presenter = std::make_unique<SdlPresenter>(window.get(), settings.scaling, pacing, active_aspect);
             } catch (...) {
-                presenter = std::make_unique<SdlPresenter>(window.get(), settings.scaling, settings.pacing, settings.aspect);
+                presenter = std::make_unique<SdlPresenter>(window.get(), settings.scaling, settings.pacing, active_aspect);
                 throw;
             }
         }
@@ -410,9 +435,15 @@ private:
     }
 
 public:
-    bool menu_active() const { return controller_menu || audio_menu; }
-    CockpitImage menu_image() const { return controller_menu ? controller_menu->image() : audio_menu->image(); }
-    const char* menu_title() const { return controller_menu ? "Controller settings" : "Audio settings"; }
+    bool menu_active() const { return controller_menu || audio_menu || graphics_menu; }
+    CockpitImage menu_image() const {
+        if (graphics_menu) { return graphics_menu->image(); }
+        return controller_menu ? controller_menu->image() : audio_menu->image();
+    }
+    const char* menu_title() const {
+        if (graphics_menu) { return "Graphics settings"; }
+        return controller_menu ? "Controller settings" : "Audio settings";
+    }
     bool gpu_available() const {
 #ifdef COMANCHECD_OPENGL_DESKTOP
         return gpu != nullptr;
@@ -622,6 +653,7 @@ public:
     Clock::time_point epoch = Clock::now(), paused_at = epoch;
     Clock::duration paused_duration{};
     Playback playback = Playback::paused;
+    ViewAspect active_aspect;
     SceneRendering scene_rendering;
     CameraInterpolation interpolation;
     CockpitScaling cockpit_scaling;
@@ -645,6 +677,7 @@ public:
     InputProfile profile;
     std::unique_ptr<ControllerMenu> controller_menu;
     std::unique_ptr<AudioMenu> audio_menu;
+    std::unique_ptr<GraphicsMenu> graphics_menu;
     AudioVolume audio_volume;
     std::array<bool, SDL_NUM_SCANCODES> menu_keys{};
     bool menu_pause_acknowledged = false, menu_pause_requested = false, resume_after_menu = false;
@@ -742,8 +775,8 @@ void SdlFlightHost::present_snapshot(std::shared_ptr<const SessionPresentation> 
         return;
     }
 #endif
-    auto& output = impl_->spatial_renderer.render_world(*frame->spatial, world, poses,
-        frame->image.palette, size.first, size.second);
+    auto& output = impl_->spatial_renderer.render_desktop(*frame->spatial, world, poses,
+        frame->image.palette, size.first, size.second, impl_->settings.voxel_scale);
     if (body && impl_->scene_rendering == SceneRendering::voxel) {
         impl_->spatial_cockpit->composite(output, *body, frame->image, *frame->spatial);
     } else if (body) {
@@ -761,7 +794,7 @@ void SdlFlightHost::update_title(const FlightState& state, const std::string& st
     if (impl_->profile != InputProfile::enhanced) {
         title << "Comanche CD | ";
     } else if (impl_->scene_rendering == SceneRendering::voxel) {
-        title << "OpenComanche voxel CPU | ";
+        title << "OpenComanche Voxel HD " << impl_->settings.voxel_scale << "% | ";
     } else {
         title << (impl_->gpu_available() ? "OpenComanche enhanced GPU | " : "OpenComanche enhanced CPU | ");
     }
@@ -769,7 +802,7 @@ void SdlFlightHost::update_title(const FlightState& state, const std::string& st
     if (impl_->display) {
         title << " | FPS " << impl_->display->limit_label()
               << " | vsync " << (impl_->settings.pacing == DisplayPacing::vertical_sync ? "on" : "off")
-              << (impl_->save_preferences ? " (Ctrl+F1/F2/F3/F4)" : " (Ctrl+F1/F2)");
+              << (impl_->save_preferences ? " (Ctrl+F1/F2/F3/F4/F5)" : " (Ctrl+F1/F2)");
         if (!impl_->preferences_error.empty()) { title << " | " << impl_->preferences_error; }
         if (!impl_->presentation_error.empty()) { title << " | " << impl_->presentation_error; }
     }

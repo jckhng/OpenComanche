@@ -1,11 +1,15 @@
 #pragma once
 
+#include <array>
 #include <limits>
 #include <memory>
 
 namespace comanchecd {
 struct SpatialFrame;
 namespace host {
+inline constexpr std::array<unsigned, 3> voxel_scales{50, 75, 100};
+inline constexpr unsigned full_voxel_scale = voxel_scales.back();
+void validate_voxel_scale(unsigned percent);
 enum class VoxelWater { original, ripples };
 struct SpatialImage;
 struct CameraView;

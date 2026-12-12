@@ -150,6 +150,7 @@ int main() {
                     "Leaving fullscreen must restore the normal size");
         }
         // Version 1 files created before display preferences must keep loading.
+        std::filesystem::remove(fixture.path / "host-preferences-v2.cfg");
         std::ofstream(fixture.path / "host-preferences.cfg", std::ios::trunc) << "version=1\nscale=integer\n";
         require(preferences.read().frame_limit.mode == FrameLimitMode::profile_default,
                 "Legacy preferences must inherit automatic enhanced pacing");

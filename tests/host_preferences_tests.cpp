@@ -46,9 +46,19 @@ int main() {
         const auto defaults = preferences.resolve({"--mode", "enhanced"});
         require(defaults.input == InputProfile::enhanced && !std::filesystem::exists(directory),
                 "An absent preference file must supply the enhanced defaults");
+        require(defaults.scene_rendering == SceneRendering::voxel, "A new desktop profile must use Voxel HD");
+        require(preferences.resolve({"--mode", "enhanced", "--renderer", "gpu"}).scene_rendering == SceneRendering::spatial,
+                "A fresh GPU launch must still select mesh terrain");
+        std::filesystem::create_directory(directory);
+        const auto legacy = directory / "host-preferences.cfg";
+        const std::string v1 = "version=1\nscene-renderer=native\nvolume-music=35\n";
+        write(legacy, v1);
+        require(preferences.read().scene_rendering == SceneRendering::native, "Legacy renderer choice lost");
         const auto voxel = preferences.resolve({"--mode", "enhanced", "--scene-renderer", "voxel",
-                                                "--voxel-water", "ripples"});
+                                                "--voxel-water", "ripples", "--voxel-scale", "75"});
         preferences.write(voxel);
+        require(text(legacy) == v1 && preferences.read().volume.music == 35 && preferences.read().voxel_scale == 75,
+                "Migration must preserve the legacy player file and import audio settings");
         require(preferences.read().scene_rendering == voxel.scene_rendering &&
                 voxel.scene_rendering == SceneRendering::voxel,
                 "Voxel terrain must survive a profile restart without selecting another renderer");
@@ -68,7 +78,7 @@ int main() {
             "--scene-renderer", "native", "--interpolation", "off", "--cockpit-scale", "nearest", "--cockpit", "flat", "--renderer", "cpu", "--aspect", "original", "--axis-calibration", "leftx=-28000,1700,30000",
             "--button-prompts", "on", "--volume-master", "75", "--volume-music", "40", "--volume-effects", "90"});
         preferences.write(configured);
-        const auto path = directory / "host-preferences.cfg";
+        const auto path = directory / "host-preferences-v2.cfg";
         const auto original = text(path);
         for (const char* name : {"COMANCHE.NAM", "COMANCHE.MNU", "COMANCHE.CFG"}) { write(directory / name, name); }
         const HostPreferences restarted(directory);
@@ -97,14 +107,14 @@ int main() {
                 overridden.bindings.flight[static_cast<std::size_t>(ControllerButton::x)] == HostAction::fire,
                 "CLI overrides must merge with saved bindings and support unbinding");
         preferences.write(overridden);
-        require(text(directory / "host-preferences.cfg.bak") == original, "Replacing preferences must retain the prior complete file");
+        require(text(directory / "host-preferences-v2.cfg.bak") == original, "Replacing preferences must retain the prior complete file");
         const auto replacement = text(path);
         preferences.write(preferences.read());
-        require(text(path) == replacement && text(directory / "host-preferences.cfg.bak") == original,
+        require(text(path) == replacement && text(directory / "host-preferences-v2.cfg.bak") == original,
                 "An unchanged preference launch must preserve its existing backup");
 
         for (const auto& arguments : std::vector<std::vector<std::string>>{
-                {"--volume-master", "50"}, {"--mode", "enhanced", "--volume-music", "101"},
+                {"--mode", "enhanced", "--voxel-scale", "74"}, {"--volume-master", "50"}, {"--mode", "enhanced", "--volume-music", "101"},
                 {"--mode", "enhanced", "--volume-effects", "-1"}, {"--mode", "enhanced", "--volume-master", "1.5"},
                 {"--bind", "flight.a=fire"}, {"--mode", "enhanced", "--bind", "a=fire"},
                 {"--mode", "enhanced", "--bind", "flight.a=accept"}, {"--mode", "enhanced", "--bind", "menu.a=fire"},
@@ -115,23 +125,23 @@ int main() {
             try { preferences.resolve(arguments); } catch (const std::invalid_argument&) { rejected = true; }
             require(rejected && text(path) == replacement, "Invalid bindings must preserve the saved preferences");
         }
-        for (const std::string invalid : {"version=2\n", "stick-deadzone=4\n", "version=1\nunknown=1\n",
-                "version=1\nmode=enhanced\n", "version=1\nstick-deadzone=-1\n", "version=1\nbind.flight.a=up\n",
-                "version=1\ncontroller-mappings=\"open\n", "version=1\ncontroller-mappings=\"file\" extra\n"}) {
+        for (const std::string invalid : {"version=3\n", "stick-deadzone=4\n", "version=2\nunknown=1\n",
+                "version=2\nmode=enhanced\n", "version=2\nstick-deadzone=-1\n", "version=2\nbind.flight.a=up\n",
+                "version=2\ncontroller-mappings=\"open\n", "version=2\ncontroller-mappings=\"file\" extra\n"}) {
             write(path, invalid);
             bool rejected = false;
             try { preferences.resolve({"--mode", "enhanced"}); } catch (const std::invalid_argument&) { rejected = true; }
             require(rejected && text(path) == invalid && preferences.resolve({}).input == InputProfile::faithful,
                     "Malformed enhanced preferences must remain intact and preserve faithful startup");
         }
-        write(path, "version=1\nscale=integer\n");
+        write(path, "version=2\nscale=integer\n");
         const auto upgraded = preferences.read();
         require(upgraded.volume.master == maximum_volume && upgraded.volume.music == maximum_volume &&
                 upgraded.volume.effects == maximum_volume && upgraded.renderer == DesktopRenderer::automatic && upgraded.aspect == ViewAspect::profile_default,
                 "Older preference files must acquire desktop defaults without losing existing controls");
         require(preferences.resolve({"--mode", "enhanced", "--renderer", "gpu", "--aspect", "widescreen"}).renderer == DesktopRenderer::gpu,
                 "Explicit renderer and aspect must override older preferences");
-        const std::string manual = "# Personal controls\r\nversion = 1\r\ncontroller-mappings = maps/gamepad.txt\r\nbind.flight.a = fire\r\n";
+        const std::string manual = "# Personal controls\r\nversion = 2\r\ncontroller-mappings = maps/gamepad.txt\r\nbind.flight.a = fire\r\n";
         write(path, manual);
         const auto relative = preferences.read();
         require(relative.controller_mappings == std::filesystem::absolute(directory / "maps/gamepad.txt").lexically_normal().string(),
@@ -154,7 +164,7 @@ int main() {
         preferences.write(cleared);
 
         const auto retained = text(path);
-        const auto backup = directory / "host-preferences.cfg.bak";
+        const auto backup = directory / "host-preferences-v2.cfg.bak";
         std::filesystem::remove(backup);
         std::filesystem::create_directory(backup);
         bool failed = false;

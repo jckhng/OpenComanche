@@ -65,13 +65,13 @@ int main() {
             key(SDL_KEYUP, SDL_SCANCODE_SPACE);
             neutral(host.poll());
 
-            for (const auto shortcut : {SDL_SCANCODE_F3, SDL_SCANCODE_F4}) {
+            for (const auto shortcut : {SDL_SCANCODE_F3, SDL_SCANCODE_F4, SDL_SCANCODE_F5}) {
                 for (const auto context :
                      {InputContext::menu, InputContext::name_entry, InputContext::flight}) {
                     host.set_input_context(context);
                     host.set_playback(Playback::running);
                     require(tap(host, shortcut, KMOD_CTRL).pause == PauseAction::pause,
-                            "Controller setup must pause every native input context");
+                            "Host settings must pause every native input context");
                     host.set_playback(Playback::paused);
                     input = tap(host, SDL_SCANCODE_ESCAPE);
                     neutral(input);
@@ -127,6 +127,56 @@ int main() {
                     "A failed save must retain staged changes for explicit retry");
             require(tap(storage, SDL_SCANCODE_F3, KMOD_CTRL).pause == PauseAction::resume,
                     "The editor shortcut must also close its active screen");
+        }
+        {
+            auto voxel = options;
+            voxel.scene_rendering = SceneRendering::voxel;
+            unsigned attempts = 0;
+            SdlHostOptions saved;
+            SdlFlightHost host(voxel, [&](const SdlHostOptions& candidate) {
+                if (++attempts == 1) { throw std::runtime_error("Synthetic graphics save failure"); }
+                saved = candidate;
+            });
+            host.poll();
+            host.set_playback(Playback::running);
+            neutral(tap(host, SDL_SCANCODE_F5, KMOD_CTRL));
+            host.set_playback(Playback::paused);
+            host.present({}, {}, "Flight");
+            neutral(tap(host, SDL_SCANCODE_DOWN));
+            neutral(tap(host, SDL_SCANCODE_RIGHT));
+            neutral(tap(host, SDL_SCANCODE_DOWN));
+            neutral(tap(host, SDL_SCANCODE_LEFT));
+            for (unsigned row = 0; row < 3; ++row) {
+                neutral(tap(host, SDL_SCANCODE_DOWN));
+                neutral(tap(host, SDL_SCANCODE_RIGHT));
+            }
+            neutral(tap(host, SDL_SCANCODE_DOWN));
+            require(attempts == 0, "Graphics changes must wait for Apply");
+            neutral(tap(host, SDL_SCANCODE_RETURN));
+            neutral(tap(host, SDL_SCANCODE_RETURN));
+            require(attempts == 2 && saved.scene_rendering == SceneRendering::voxel && saved.voxel_scale == 75 &&
+                    saved.voxel_water == VoxelWater::ripples && saved.aspect == ViewAspect::original &&
+                    saved.pacing == DisplayPacing::vertical_sync && saved.frame_limit.mode == FrameLimitMode::display,
+                    "A retry must save all staged graphics settings");
+            require(tap(host, SDL_SCANCODE_F5, KMOD_CTRL).pause == PauseAction::resume,
+                    "Graphics shortcut must close the page and resume flight");
+            host.set_playback(Playback::running);
+            neutral(tap(host, SDL_SCANCODE_F5, KMOD_CTRL));
+            host.set_playback(Playback::paused);
+            neutral(tap(host, SDL_SCANCODE_RIGHT));
+            neutral(tap(host, SDL_SCANCODE_UP));
+            neutral(tap(host, SDL_SCANCODE_UP));
+            neutral(tap(host, SDL_SCANCODE_RETURN));
+            require(saved.scene_rendering == SceneRendering::spatial && saved.renderer == DesktopRenderer::automatic,
+                    "Switching to mesh must enable automatic GPU selection");
+            neutral(tap(host, SDL_SCANCODE_ESCAPE));
+            host.set_playback(Playback::running);
+            neutral(tap(host, SDL_SCANCODE_F5, KMOD_CTRL));
+            host.set_playback(Playback::paused);
+            neutral(tap(host, SDL_SCANCODE_RIGHT));
+            neutral(tap(host, SDL_SCANCODE_ESCAPE));
+            require(attempts == 3 && saved.scene_rendering == SceneRendering::spatial,
+                    "Closing without Apply must discard the staged renderer");
         }
         SdlHostOptions audio_saved;
         {

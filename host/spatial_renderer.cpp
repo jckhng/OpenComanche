@@ -79,6 +79,40 @@ SpatialRenderer::SpatialRenderer(TerrainMode mode, VoxelWater water) {
     if (mode == TerrainMode::voxel) { voxel_ = std::make_unique<VoxelTerrain>(water); }
 }
 
+SpatialImage& SpatialRenderer::render_desktop(const SpatialFrame& frame, const CameraView& view,
+    const EntityPoses& poses, const Palette& palette, unsigned width, unsigned height, unsigned voxel_scale) {
+    if (!voxel_ || voxel_scale == full_voxel_scale) {
+        return render_world(frame, view, poses, palette, width, height);
+    }
+    validate_voxel_scale(voxel_scale);
+    if (!width || !height || width > maximum_dimension || height > maximum_dimension ||
+            std::size_t(width) * height > maximum_pixels) {
+        throw std::invalid_argument("Invalid desktop dimensions");
+    }
+    const auto scaled = [voxel_scale](unsigned size) {
+        return std::max(1u, (size * voxel_scale + full_voxel_scale / 2) / full_voxel_scale);
+    };
+    // Keep the output frustum even for odd-sized windows. Sample at pixel
+    // centers so the cockpit and scene share the same optical axis.
+    const auto& source = render_world(frame, view, poses, palette, scaled(width), scaled(height));
+    source_columns_.resize(width);
+    for (unsigned x = 0; x < width; ++x) {
+        source_columns_[x] = (2 * x + 1) * source.width / (2 * width);
+    }
+    expanded_.width = width;
+    expanded_.height = height;
+    expanded_.pixels.resize(std::size_t(width) * height);
+    for (unsigned y = 0; y < height; ++y) {
+        const auto row = (2 * y + 1) * source.height / (2 * height);
+        const auto* input = source.pixels.data() + row * source.width;
+        auto* output = expanded_.pixels.data() + y * width;
+        for (unsigned x = 0; x < width; ++x) {
+            output[x] = input[source_columns_[x]];
+        }
+    }
+    return expanded_;
+}
+
 SpatialImage& SpatialRenderer::render_world(const SpatialFrame& frame, const CameraView& supplied, const EntityPoses& poses,
     const Palette& palette, unsigned width, unsigned height) {
     if (!frame.resources || !width || !height || width > maximum_dimension || height > maximum_dimension ||

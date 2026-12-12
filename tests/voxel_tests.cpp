@@ -274,6 +274,21 @@ void check_viewport(const std::shared_ptr<SpatialResources>& resources) {
             "HD plane projection lost its vertical scale");
     // Adjacent HD rows inside a single original row must have distinct depths.
     require(hd.depth[909 * 1920 + 960] != hd.depth[910 * 1920 + 960], "Missing HD sub-row detail");
+    for (const unsigned scale : {50u, 75u, 100u, 50u}) {
+        const auto view = desktop_camera(camera, 641, 361);
+        const auto w = (641 * scale + 50) / 100, h = (361 * scale + 50) / 100;
+        const auto reference = renderer.render_world(frame, view, {}, palette, w, h);
+        const auto& output = renderer.render_desktop(frame, view, {}, palette, 641, 361, scale);
+        require(output.width == 641 && output.height == 361, "World scaling resized the cockpit canvas");
+        for (unsigned y = 0; y < output.height; ++y) {
+            for (unsigned x = 0; x < output.width; ++x) {
+                const auto sample = unsigned((y + 0.5) * h / 361) * w + unsigned((x + 0.5) * w / 641);
+                require(output.pixels[y * 641 + x] == reference.pixels[sample], "World scaling lost pixel alignment");
+            }
+        }
+    }
+    require(renderer.render_desktop(frame, desktop_camera(camera, 1, 1), {}, palette, 1, 1, 50).pixels.size() == 1,
+            "Scaled minimum viewport must retain one pixel");
     camera.x += terrain_side;
     camera.y -= terrain_side;
     require(render(512, 240).pixels == wide.pixels, "Map seam changed the scene");

@@ -6,7 +6,7 @@ target_link_libraries(comanchecd_spatial PUBLIC comanchecd_renderer PRIVATE Thre
 include(cmake/OpenGl.cmake)
 add_library(comanchecd_sdl2
     host/sdl_host.cpp host/sdl_controller.cpp host/display_settings.cpp host/sdl_display.cpp
-    host/controller_configuration.cpp host/controller_menu.cpp host/host_ui.cpp host/audio_volume.cpp host/audio_menu.cpp
+    host/controller_configuration.cpp host/controller_menu.cpp host/host_ui.cpp host/audio_volume.cpp host/audio_menu.cpp host/graphics_menu.cpp
     host/sdl_options.cpp host/sdl_presenter.cpp host/controller_bindings.cpp host/host_preferences.cpp)
 target_include_directories(comanchecd_sdl2 PUBLIC host)
 target_link_libraries(comanchecd_sdl2 PUBLIC comanchecd_renderer comanchecd_spatial comanchecd_devices PRIVATE ${COMANCHECD_SDL2_TARGET})

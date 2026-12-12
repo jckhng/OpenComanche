@@ -1,4 +1,6 @@
 #include "display_settings.hpp"
+#include <algorithm>
+#include <array>
 #include <stdexcept>
 #include <utility>
 
@@ -64,6 +66,22 @@ FrameLimit parse_frame_limit(const std::string& text) {
     FrameLimit limit{FrameLimitMode::fixed, static_cast<unsigned>(decimal(text))};
     validate_frame_limit(limit);
     return limit;
+}
+
+FrameLimit step_frame_limit(FrameLimit limit, int step) {
+    constexpr std::array<unsigned, 9> rates{30, 60, 75, 90, 120, 144, 165, 240, 360};
+    if (limit.mode == FrameLimitMode::profile_default || limit.mode == FrameLimitMode::display) {
+        return step > 0 ? FrameLimit{FrameLimitMode::fixed, rates.front()} : FrameLimit{FrameLimitMode::unlimited};
+    }
+    if (limit.mode == FrameLimitMode::unlimited) {
+        return step > 0 ? FrameLimit{FrameLimitMode::display} : FrameLimit{FrameLimitMode::fixed, rates.back()};
+    }
+    if (step < 0) {
+        const auto current = std::lower_bound(rates.begin(), rates.end(), limit.rate);
+        return current == rates.begin() ? FrameLimit{FrameLimitMode::display} : FrameLimit{FrameLimitMode::fixed, current[-1]};
+    }
+    const auto next = std::upper_bound(rates.begin(), rates.end(), limit.rate);
+    return next == rates.end() ? FrameLimit{FrameLimitMode::unlimited} : FrameLimit{FrameLimitMode::fixed, *next};
 }
 
 std::string frame_limit_name(const FrameLimit& limit) {

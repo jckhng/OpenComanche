@@ -4,10 +4,12 @@
 #include "spatial_draw.hpp"
 #include "spatial_units.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <condition_variable>
 #include <mutex>
 #include <optional>
+#include <stdexcept>
 #include <thread>
 
 namespace comanchecd::host {
@@ -236,6 +238,12 @@ private:
     std::uint64_t generation_ = 0;
     bool stopping_ = false;
 };
+
+void validate_voxel_scale(unsigned percent) {
+    if (std::find(voxel_scales.begin(), voxel_scales.end(), percent) == voxel_scales.end()) {
+        throw std::invalid_argument("Voxel scale must be 50, 75 or 100 percent");
+    }
+}
 
 VoxelTerrain::VoxelTerrain(VoxelWater water) : workers_(std::make_unique<Workers>()), water_(water) {}
 VoxelTerrain::~VoxelTerrain() = default;

@@ -56,8 +56,12 @@ public:
                               const CockpitImage& overlay, unsigned width, unsigned height, CockpitScaling scaling);
     SpatialImage& render_world(const SpatialFrame& frame, const CameraView& view, const EntityPoses& poses,
                                const Palette& palette, unsigned width, unsigned height);
+    // The desktop compositor only needs color once world depth testing is complete.
+    SpatialImage& render_desktop(const SpatialFrame& frame, const CameraView& view, const EntityPoses& poses,
+                                 const Palette& palette, unsigned width, unsigned height, unsigned voxel_scale);
 private:
-    SpatialImage image_, reflected_;
+    SpatialImage image_, reflected_, expanded_;
+    std::vector<unsigned> source_columns_;
     std::unique_ptr<VoxelTerrain> voxel_;
 };
 }

@@ -87,3 +87,5 @@ Thumbs.db
 # Native host preferences.
 host-preferences.cfg
 host-preferences.cfg.pending-*/
+host-preferences-v2.cfg
+host-preferences-v2.cfg.pending-*/

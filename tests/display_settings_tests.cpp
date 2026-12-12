@@ -47,6 +47,15 @@ int main() {
             }
             require(rejected, "Invalid display values must be rejected before changing devices");
         }
+        const auto automatic = parse_frame_limit("auto");
+        auto limit = automatic;
+        for (const char* preset : {"30", "60", "75", "90", "120", "144", "165", "240", "360", "unlimited", "auto"}) {
+            const auto next = step_frame_limit(limit, 1);
+            require(frame_limit_name(next) == preset && frame_limit_name(step_frame_limit(next, -1)) == frame_limit_name(limit),
+                    "Graphics menu must cycle the same frame limits in both directions");
+            limit = next;
+        }
+        require(step_frame_limit(parse_frame_limit("77"), -1).rate == 75, "Custom FPS must step down to the preceding preset");
         bool faithful_rejected = false;
         try {
             parse_sdl_options({"--fps", "60"});

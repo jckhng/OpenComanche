@@ -105,7 +105,8 @@ private:
         try { graphics_.release(); } catch (...) {}
     }
     void render(OpenXrSession& session, const std::shared_ptr<const SessionPresentation>& frame) {
-        const bool spatial = options_.scene_rendering == SceneRendering::spatial && spatial_presentation(*frame, options_.cockpit);
+        // A shared profile can request CPU voxels on desktop. Keep the XR scene renderer here.
+        const bool spatial = options_.scene_rendering != SceneRendering::native && spatial_presentation(*frame, options_.cockpit);
         const bool body = spatial && options_.cockpit == CockpitPresentation::spatial && frame->spatial->cockpit_mode == 1;
         if (spatial) { history_.observe(frame->spatial, frame->cpu_cycles, time()); }
         else { history_.reset(); }

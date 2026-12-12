@@ -29,6 +29,9 @@ std::vector<std::string> launch_arguments(Application application,
             throw std::invalid_argument("Faithful accepts installation, payload and profile paths. Use "
                                         "comanche_enhanced or comanche_openxr for host options");
         }
+        if (application == Application::openxr && option == "--scene-renderer" && value == "voxel") {
+            throw std::invalid_argument("Voxel terrain requires comanche_enhanced");
+        }
         if (option == "--xr" || option.compare(0, 5, "--xr-") == 0) {
             if (application != Application::openxr) {
                 throw std::invalid_argument("XR options require comanche_openxr");

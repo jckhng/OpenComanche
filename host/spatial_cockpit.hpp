@@ -22,6 +22,8 @@ class SpatialCockpit {
 public:
     SpatialCockpit();
     ~SpatialCockpit();
+    // Desktop final pass. Reuse projected spans when possible. Depth is no longer valid afterwards.
+    void composite(SpatialImage& image, const CameraView& eye, const CockpitImage& instruments, const SpatialFrame& frame);
     void draw(SpatialImage& image, const CameraView& eye, const CockpitImage& instruments, const SpatialFrame& frame);
 private:
     class Impl;

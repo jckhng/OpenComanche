@@ -104,6 +104,11 @@ saved window layout, FPS/vsync settings and independent audio levels. Flight
 retains nominal 20 Hz pacing and recovered DOS CPU/device timing. Presentation
 interpolation adds approximately one simulation interval of visual delay.
 
+The `voxel-hd` branch adds experimental CPU voxel terrain to the enhanced
+player. Use `--scene-renderer voxel --aspect widescreen --fps 60` with a
+[local build](BUILDING.md#cpu-voxel-terrain). The published v0.2.0 players
+predate this option.
+
 Automated pilots completed all ten Comanche Training missions on Windows
 and Linux under WSL. Pilot saves, backups and mixed audio matched across
 platforms. All 100 missions have launch, abort and controlled progression

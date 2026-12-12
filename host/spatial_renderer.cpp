@@ -75,7 +75,11 @@ void sky(SpatialImage& image, const CameraProjection& projection, const spatial_
 }
 }
 
-const SpatialImage& SpatialRenderer::render_world(const SpatialFrame& frame, const CameraView& supplied, const EntityPoses& poses,
+SpatialRenderer::SpatialRenderer(TerrainMode mode) {
+    if (mode == TerrainMode::voxel) { voxel_ = std::make_unique<VoxelTerrain>(); }
+}
+
+SpatialImage& SpatialRenderer::render_world(const SpatialFrame& frame, const CameraView& supplied, const EntityPoses& poses,
     const Palette& palette, unsigned width, unsigned height) {
     if (!frame.resources || !width || !height || width > maximum_dimension || height > maximum_dimension ||
             std::size_t(width) * height > maximum_pixels) { throw std::invalid_argument("Invalid spatial presentation dimensions or scene"); }
@@ -102,22 +106,29 @@ const SpatialImage& SpatialRenderer::render_world(const SpatialFrame& frame, con
     }
     image_.width = width; image_.height = height;
     image_.pixels.resize(std::size_t(width) * height);
-    image_.depth.assign(image_.pixels.size(), std::numeric_limits<float>::infinity());
+    image_.depth.resize(image_.pixels.size());
     const auto palette_tables = spatial_draw::colors(frame, palette);
-    if (view.pose.position.y < spatial_draw::surface_height(terrain, view.pose.position.x, view.pose.position.z)) {
-        const auto cell = std::size_t(int(std::floor(view.pose.position.z)) & (terrain_side - 1)) * terrain_side +
-            (int(std::floor(view.pose.position.x)) & (terrain_side - 1));
+    const auto cell = std::size_t(int(std::floor(view.pose.position.z)) & (terrain_side - 1)) * terrain_side +
+        (int(std::floor(view.pose.position.x)) & (terrain_side - 1));
+    const auto surface = voxel_ ? terrain.height[cell] * spatial_units::terrain_height :
+        spatial_draw::surface_height(terrain, view.pose.position.x, view.pose.position.z);
+    if (view.pose.position.y < surface) {
         std::fill(image_.pixels.begin(), image_.pixels.end(), palette_tables.base[terrain.color[cell]]);
         std::fill(image_.depth.begin(), image_.depth.end(), static_cast<float>(view.frustum.near_clip));
         return image_;
     }
-    sky(image_, projection, palette_tables);
     const auto& tables = frame.resources->tables;
     const auto scene_distance = tables.levels > 0 && tables.levels <= terrain_distance_capacity ?
         std::clamp(tables.distance[4][tables.levels - 1] / spatial_units::distance_table_units_per_cell, 16.0, maximum_scene_distance) : maximum_scene_distance;
     view.frustum.far_clip = std::min(view.frustum.far_clip, scene_distance);
-    spatial_draw::terrain(image_, frame, view, projection, palette_tables);
-    spatial_draw::reflections(image_, reflected_, frame, view, projection, poses, palette_tables);
+    if (voxel_) {
+        voxel_->draw(image_, frame, view, projection, palette_tables);
+    } else {
+        std::fill(image_.depth.begin(), image_.depth.end(), std::numeric_limits<float>::infinity());
+        sky(image_, projection, palette_tables);
+        spatial_draw::terrain(image_, frame, view, projection, palette_tables);
+    }
+    spatial_draw::reflections(image_, reflected_, frame, view, projection, poses, palette_tables, voxel_.get());
     spatial_draw::weather(image_, frame, view, projection, palette_tables, spatial_draw::WeatherLayer::background);
     spatial_draw::models(image_, frame, view, projection, poses, palette_tables);
     spatial_draw::weather(image_, frame, view, projection, palette_tables, spatial_draw::WeatherLayer::foreground);

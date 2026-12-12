@@ -12,7 +12,7 @@
 #include <functional>
 
 namespace comanchecd::host {
-enum class SceneRendering { spatial, native };
+enum class SceneRendering { spatial, native, voxel };
 enum class CameraInterpolation { enabled, disabled };
 enum class HostFocus { active, inactive };
 

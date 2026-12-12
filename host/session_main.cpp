@@ -13,7 +13,7 @@ int main(int argc, char** argv) {
             " [--steer-x none|leftx|lefty|rightx|righty] [--steer-y none|leftx|lefty|rightx|righty]"
             " [--stick-deadzone 0..32766] [--stick-sensitivity 1..400] [--invert-y on|off]"
             " [--scale nearest|linear|integer] [--renderer auto|gpu|cpu] [--aspect original|widescreen]"
-            " [--scene-renderer native|spatial] [--interpolation on|off]"
+            " [--scene-renderer native|spatial|voxel] [--interpolation on|off]"
             " [--cockpit-scale nearest|sharp] [--cockpit flat|spatial]"
             " [--fps auto|unlimited|15..1000] [--vsync on|off]"
             " [--window-size WIDTHxHEIGHT] [--window-position X,Y]"

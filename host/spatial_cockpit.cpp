@@ -6,6 +6,7 @@
 #include <cmath>
 #include <limits>
 #include <stdexcept>
+#include <tuple>
 
 namespace comanchecd::host {
 namespace {
@@ -71,8 +72,74 @@ CameraView cockpit_view(const CameraPose& pose, CameraFrustum frustum) {
 }
 
 class SpatialCockpit::Impl {
+    struct Span { unsigned start, count; std::uint32_t value; };
+    struct Layer {
+        std::vector<Span> spans;
+        void record(const SpatialImage& image) {
+            spans.clear();
+            for (unsigned first = 0; first < image.pixels.size();) {
+                const auto value = image.pixels[first];
+                unsigned end = first + 1;
+                while (end < image.pixels.size() && image.pixels[end] == value) { ++end; }
+                if (value) { spans.push_back({first, end - first, value}); }
+                first = end;
+            }
+        }
+    };
+    struct Projection {
+        Layer canopy, instruments;
+        CameraView eye;
+        unsigned width = 0, height = 0;
+    } cache_;
+
+    static auto key(const CameraView& view) {
+        const auto& p = view.pose.position;
+        const auto& q = view.pose.orientation;
+        const auto& f = view.frustum;
+        return std::tie(p.x, p.y, p.z, q.x, q.y, q.z, q.w, f.left, f.right, f.up, f.down, f.near_clip, f.far_clip);
+    }
 public:
-    void draw(SpatialImage& image, const CameraView& eye, const CockpitImage& source, const SpatialFrame& frame) const {
+    void composite(SpatialImage& image, const CameraView& eye, const CockpitImage& source, const SpatialFrame& frame) {
+        if (image.geometry || !image.width || !image.height || image.pixels.size() != std::size_t(image.width) * image.height ||
+                frame.scene_mask.size() != source.pixels.size() || !frame.resources) {
+            throw std::invalid_argument("Invalid desktop cockpit image");
+        }
+        if (cache_.width != image.width || cache_.height != image.height || key(cache_.eye) != key(eye)) {
+            // Keep the last stationary projection while the user is looking around.
+            if (key(previous_) != key(eye)) {
+                previous_ = eye;
+                draw(image, eye, source, frame);
+                return;
+            }
+            SpatialImage lookup;
+            lookup.width = image.width;
+            lookup.height = image.height;
+            lookup.pixels.resize(image.pixels.size());
+            draw(lookup, eye, source, frame, &cache_);
+            cache_.eye = eye;
+            cache_.width = image.width;
+            cache_.height = image.height;
+        }
+
+        const auto palette = colors(source.palette);
+        const auto paint = [&](const Layer& layer, GeometryKind kind) {
+            for (const auto& span : layer.spans) {
+                // Opaque faces use ARGB. Texture coordinates use one-based texel indices.
+                auto color = span.value;
+                if (color <= source.pixels.size()) {
+                    const auto texel = color - 1;
+                    const auto index = source.pixels[texel];
+                    if (frame.scene_mask[texel] || (kind == GeometryKind::hud && !frame.resources->hud_colors[index])) { continue; }
+                    color = palette[index];
+                }
+                std::fill_n(image.pixels.data() + span.start, span.count, color);
+            }
+        };
+        paint(cache_.canopy, GeometryKind::hud);
+        paint(cache_.instruments, GeometryKind::instruments);
+    }
+
+    void draw(SpatialImage& image, const CameraView& eye, const CockpitImage& source, const SpatialFrame& frame, Projection* lookup = nullptr) const {
         if (!image.width || !image.height || (!image.geometry && image.pixels.size()!=std::size_t(image.width)*image.height) ||
                 frame.scene_mask.size()!=source.pixels.size() || !frame.resources) {
             throw std::invalid_argument("Spatial cockpit requires a complete image, coverage mask and scene resources");
@@ -92,6 +159,7 @@ public:
         quad(image,eye,projection,native_plane(hud_distance,0,instrument_top),0,0,cockpit_width,instrument_top,
             [&](double u,double v,double) {
                 const auto pixel=index(u,v);
+                if (lookup) { return std::uint32_t(pixel + 1); }
                 const auto color=source.pixels[pixel];
                 return !frame.scene_mask[pixel] && frame.resources->hud_colors[color] ? palette[color] : 0u;
             });
@@ -102,6 +170,11 @@ public:
             }
             quad(image,eye,projection,face.vertices,0,0,1,1,[&](double,double,double) { return face.color; });
         }
+        if (lookup) {
+            // Keep the underlying HUD and frame visible through dynamic panel holes.
+            lookup->canopy.record(image);
+            std::fill(image.pixels.begin(), image.pixels.end(), 0u);
+        }
         if (image.geometry) {
             GeometryMaterial material; material.kind=GeometryKind::instruments;
             image.geometry->material(material);
@@ -109,15 +182,21 @@ public:
         quad(image,eye,projection,cockpit_model::instrument_panel(),0,instrument_top,cockpit_width,cockpit_height,
             [&](double u,double v,double) {
                 const auto pixel=index(u,v);
+                if (lookup) { return std::uint32_t(pixel + 1); }
                 return frame.scene_mask[pixel] ? 0u : palette[source.pixels[pixel]];
             });
+        if (lookup) { lookup->instruments.record(image); }
     }
 private:
+    CameraView previous_;
     std::vector<cockpit_model::Face> faces_=cockpit_model::build();
 };
 
 SpatialCockpit::SpatialCockpit() : impl_(std::make_unique<Impl>()) {}
 SpatialCockpit::~SpatialCockpit()=default;
+void SpatialCockpit::composite(SpatialImage& image, const CameraView& eye, const CockpitImage& instruments, const SpatialFrame& frame) {
+    impl_->composite(image, eye, instruments, frame);
+}
 void SpatialCockpit::draw(SpatialImage& image, const CameraView& eye, const CockpitImage& instruments, const SpatialFrame& frame) {
     impl_->draw(image,eye,instruments,frame);
 }

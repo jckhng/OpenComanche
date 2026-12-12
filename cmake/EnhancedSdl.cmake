@@ -1,7 +1,8 @@
-add_library(comanchecd_spatial host/spatial_renderer.cpp host/spatial_history.cpp host/camera_view.cpp
+find_package(Threads REQUIRED)
+add_library(comanchecd_spatial host/voxel_terrain.cpp host/spatial_renderer.cpp host/spatial_history.cpp host/camera_view.cpp
     host/desktop_view.cpp host/cockpit_scaling.cpp host/spatial_terrain.cpp host/spatial_models.cpp host/spatial_effects.cpp host/spatial_cockpit.cpp host/cockpit_model.cpp)
 target_include_directories(comanchecd_spatial PUBLIC host)
-target_link_libraries(comanchecd_spatial PUBLIC comanchecd_renderer)
+target_link_libraries(comanchecd_spatial PUBLIC comanchecd_renderer PRIVATE Threads::Threads)
 include(cmake/OpenGl.cmake)
 add_library(comanchecd_sdl2
     host/sdl_host.cpp host/sdl_controller.cpp host/display_settings.cpp host/sdl_display.cpp
@@ -17,6 +18,11 @@ endif()
 if(BUILD_TESTING)
     add_executable(spatial_capture_tests tests/spatial_capture_tests.cpp)
     target_link_libraries(spatial_capture_tests PRIVATE comanchecd_spatial)
+    add_executable(voxel_benchmark tests/voxel_benchmark.cpp)
+    target_link_libraries(voxel_benchmark PRIVATE comanchecd_sdl2 ${COMANCHECD_SDL2_TARGET})
+    add_executable(voxel_tests tests/voxel_tests.cpp)
+    target_link_libraries(voxel_tests PRIVATE comanchecd_spatial)
+    add_test(NAME voxel_tests COMMAND voxel_tests)
     add_executable(spatial_tests tests/spatial_tests.cpp)
     target_link_libraries(spatial_tests PRIVATE comanchecd_spatial)
     add_test(NAME spatial_tests COMMAND spatial_tests)

@@ -62,6 +62,8 @@ SdlHostOptions parse_sdl_options(const std::vector<std::string>& arguments, SdlH
                 value == "gpu" ? DesktopRenderer::gpu : DesktopRenderer::cpu;
         } else if (option == "--aspect" && (value == "original" || value == "widescreen")) {
             options.aspect = value == "original" ? ViewAspect::original : ViewAspect::widescreen;
+        } else if (option == "--scene-renderer" && value == "voxel") {
+            options.scene_rendering = SceneRendering::voxel;
         } else if (option == "--scene-renderer" && (value == "native" || value == "spatial")) {
             options.scene_rendering = value == "native" ? SceneRendering::native : SceneRendering::spatial;
         } else if (option == "--interpolation" && (value == "on" || value == "off")) {
@@ -76,6 +78,9 @@ SdlHostOptions parse_sdl_options(const std::vector<std::string>& arguments, SdlH
         } else {
             throw std::invalid_argument("Unknown host option or unsupported value (" + option + ")");
         }
+    }
+    if (options.scene_rendering == SceneRendering::voxel && options.renderer == DesktopRenderer::gpu) {
+        throw std::invalid_argument("Voxel terrain requires --renderer auto or cpu");
     }
     validate_volume(options.volume);
     validate_frame_limit(options.frame_limit);

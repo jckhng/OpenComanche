@@ -46,6 +46,15 @@ int main() {
         const auto defaults = preferences.resolve({"--mode", "enhanced"});
         require(defaults.input == InputProfile::enhanced && !std::filesystem::exists(directory),
                 "An absent preference file must supply the enhanced defaults");
+        const auto voxel = preferences.resolve({"--mode", "enhanced", "--scene-renderer", "voxel"});
+        preferences.write(voxel);
+        require(preferences.read().scene_rendering == voxel.scene_rendering &&
+                voxel.scene_rendering == SceneRendering::voxel,
+                "Voxel terrain must survive a profile restart without selecting another renderer");
+        bool gpu_rejected = false;
+        try { preferences.resolve({"--mode", "enhanced", "--renderer", "gpu"}); }
+        catch (const std::invalid_argument&) { gpu_rejected = true; }
+        require(gpu_rejected, "Voxel terrain must not silently ignore a GPU requirement");
         const auto configured = preferences.resolve({"--mode", "enhanced", "--bind", "flight.a=target",
             "--bind", "flight.x=fire", "--bind", "flight.lefttrigger=settings", "--bind", "menu.b=accept",
             "--steer-x", "rightx", "--steer-y", "righty", "--stick-deadzone", "4000",

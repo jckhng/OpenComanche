@@ -1,5 +1,7 @@
 #pragma once
 
+#include "profile_save.hpp"
+
 #include "comanchecd/options.hpp"
 
 #include <filesystem>
@@ -12,7 +14,7 @@ class SettingsProfile {
 public:
     explicit SettingsProfile(std::filesystem::path directory) : directory_(std::move(directory)) {}
     std::vector<std::uint8_t> read() const {
-        const auto path = directory_ / "COMANCHE.MNU";
+        const auto path = directory_ / filename;
         if (!std::filesystem::exists(path)) {
             return {};
         }
@@ -24,22 +26,15 @@ public:
     }
     void write(const std::vector<std::uint8_t>& record) const {
         const MenuSettings checked(record);
-        std::filesystem::create_directories(directory_);
-        const auto path = directory_ / "COMANCHE.MNU";
-        if (std::filesystem::exists(path)) {
-            write_record(directory_ / "COMANCHE.MNU.bak", read());
+        if (std::filesystem::exists(directory_ / filename)) {
+            read(); // Validate the previous record before rotating the backup.
         }
-        write_record(path, checked.record());
+        detail::save_profile(directory_, filename, reinterpret_cast<const char*>(checked.record().data()),
+                             checked.record().size());
     }
+
 private:
-    static void write_record(const std::filesystem::path& path, const std::vector<std::uint8_t>& record) {
-        std::ofstream output(path, std::ios::binary | std::ios::trunc);
-        output.write(reinterpret_cast<const char*>(record.data()), static_cast<std::streamsize>(record.size()));
-        output.close();
-        if (!output) {
-            throw std::runtime_error("Cannot save native menu settings");
-        }
-    }
+    static constexpr const char* filename = "COMANCHE.MNU";
     std::filesystem::path directory_;
 };
 } // namespace comanchecd::host

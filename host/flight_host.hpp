@@ -6,7 +6,7 @@
 #include <string>
 
 namespace comanchecd::host {
-enum class PauseAction { none, toggle, pause };
+enum class PauseAction { none, toggle, pause, resume };
 enum class Playback { paused, running };
 enum class InputContext { menu, name_entry, flight, training };
 enum class InputProfile { faithful, enhanced };
@@ -34,6 +34,8 @@ class FlightHost {
 public:
     virtual ~FlightHost() = default;
     virtual HostInput poll() = 0;
+    virtual PresentationDetail presentation_detail() const { return PresentationDetail::indexed; }
+    virtual AudioOutputTransform audio_output_transform() const { return {}; }
     virtual void set_input_context(InputContext) {}
     virtual void present(const CockpitImage& image, const FlightState& state, const std::string& status) = 0;
     virtual void present_snapshot(std::shared_ptr<const SessionPresentation> frame, const std::string& status) {

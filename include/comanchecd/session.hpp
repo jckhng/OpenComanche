@@ -11,8 +11,9 @@ class GameSession {
 public:
     GameSession(Installation installation, PilotWriter writer, std::vector<std::uint8_t> pilots = {},
                 std::vector<std::uint8_t> settings = {}, SettingsWriter settings_writer = {},
-                SessionStart start = SessionStart::pilot_menu);
+                SessionStart start = SessionStart::pilot_menu, AudioOutputTransform output = {});
     void consume(PilotKey key);
+    void set_presentation_detail(PresentationDetail detail);
     void queue_key_byte(std::uint8_t scan);
     void schedule_key_byte(std::uint64_t cycle, std::uint8_t scan);
     std::uint64_t cpu_cycles() const;
@@ -33,9 +34,11 @@ public:
     void abort_mission();
 
 private:
+    PresentationDetail presentation_detail_ = PresentationDetail::indexed;
     Installation installation_;
     MenuSettings settings_;
     SettingsWriter settings_writer_;
+    AudioOutputTransform output_transform_;
     PilotWriter pilot_writer_;
     std::vector<std::uint8_t> pilot_bytes_;
     bool startup_ = false, startup_skip_ = false, hardware_input_ = false;
@@ -73,7 +76,10 @@ private:
     void start_menu_audio(MusicPlaylist playlist);
     void release_flight();
     void finish_flight();
+    void handle_frontend_request(FrontendRequest request);
+    void apply_frontend_settings(FrontendRequest request);
     void start_frontend();
+    void begin_startup();
     void finish_startup();
     void begin_fanfare_movie();
     void poll_input();

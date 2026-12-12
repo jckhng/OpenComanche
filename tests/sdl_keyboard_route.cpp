@@ -1,4 +1,6 @@
+#include "keyboard_pilot.hpp"
 #include "sdl_host.hpp"
+#include "sdl_options.hpp"
 #include "profile.hpp"
 #include "settings_profile.hpp"
 #include "training_route.hpp"
@@ -7,6 +9,8 @@
 
 #include <array>
 #include <chrono>
+#include <cmath>
+#include <limits>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -24,9 +28,19 @@ void require(bool value, const std::string& message) {
 class KeyboardRoute final : public FlightHost {
 public:
     KeyboardRoute(GameSession& session, const Installation& installation, const PilotProfile& profile,
-                  const SettingsProfile& settings, const std::filesystem::path& output, RouteMode mode)
-        : session_(session), route_(installation), profile_(profile), settings_(settings), log_(output / "events.jsonl"),
+                  const SettingsProfile& settings, const std::filesystem::path& output, RouteMode mode, SdlHostOptions options = {})
+        : session_(session), route_(installation), profile_(profile), settings_(settings), host_(std::move(options)), log_(output / "events.jsonl"),
           states_(output / "states.jsonl"), mode_(mode), begin_(Clock::now()) {}
+
+    // The route observes objective lifetime even when the device presents indexed frames.
+    PresentationDetail presentation_detail() const override { return PresentationDetail::spatial; }
+    void present_snapshot(std::shared_ptr<const SessionPresentation> frame, const std::string& status) override {
+        if (frame->spatial && !frame->spatial->native_effects && host_.presentation_detail() == PresentationDetail::spatial) {
+            ++spatial_presentations_;
+        }
+        host_.present_snapshot(std::move(frame), status);
+        status_ = status;
+    }
 
     void set_input_context(InputContext context) override { host_.set_input_context(context); }
 
@@ -42,6 +56,7 @@ public:
             pilot(menu);
         } else if (menu.mode == FrontendMode::main) {
             if (debrief_seen_ || mode_ == RouteMode::restart) {
+                if (mode_ == RouteMode::restart) { verify_loaded_pilot(menu); }
                 const auto record = profile_.read();
                 const PilotStorage saved(record);
                 require(saved.completed(saved.selected(), 0, 0) == (mode_ != RouteMode::abort),
@@ -98,12 +113,16 @@ public:
         ++control_resets_;
     }
     void verify() const {
+        if (mode_ == RouteMode::play && host_.presentation_detail() == PresentationDetail::spatial) {
+            require(spatial_presentations_ != 0, "Enhanced keyboard flight must actually present high-resolution world snapshots");
+        }
         require(finished_ && (mode_ == RouteMode::restart || debrief_seen_), "Keyboard route must finish debrief and return to operations");
         require(mode_ == RouteMode::restart || context_ == ContextCheck::complete,
                 "Keyboard route must finish its pause, focus and settings checks");
         require(mode_ != RouteMode::restart || reloaded_, "Restart must observe the saved pilot selection");
     }
     unsigned observations() const { return flight_ticks_; }
+    unsigned spatial_presentations() const { return spatial_presentations_; }
 
 private:
     using Clock = std::chrono::steady_clock;
@@ -119,7 +138,7 @@ private:
     FrontendMode previous_menu_ = FrontendMode::startup;
     std::uint8_t previous_selection_ = 0;
     PilotMode previous_pilot_mode_ = PilotMode::list;
-    unsigned name_index_ = 0, flight_ticks_ = 0, throttle_ = 0;
+    unsigned name_index_ = 0, flight_ticks_ = 0, throttle_ = 0, spatial_presentations_ = 0;
     unsigned pause_polls_ = 0, control_resets_ = 0, settings_entry_resets_ = 0;
     std::size_t unavailable_command_ = 0;
     constexpr static std::array<SDL_Scancode, 6> unavailable_commands_{
@@ -131,8 +150,8 @@ private:
         settings_resumed, save_select, save_wait, settings_leave, commands, command_wait, command_clear, complete };
     ContextCheck context_ = ContextCheck::setup;
     std::uint64_t paused_cycle_ = 0;
-    std::int32_t steering_carry_ = 0;
-    std::uint64_t last_flight_cycle_ = 0;
+    keyboard_test::Pilot pilot_;
+    std::optional<std::uint64_t> last_flight_frame_;
     std::array<bool, SDL_NUM_SCANCODES> held_{};
     Clock::time_point begin_, last_menu_key_{};
 
@@ -172,14 +191,17 @@ private:
             menu.selection == row ? SDL_SCANCODE_RETURN : SDL_SCANCODE_UP);
         awaiting_menu_ = true;
     }
+    void verify_loaded_pilot(const FrontendState& menu) {
+        const PilotStorage saved(profile_.read());
+        const auto name = saved.name(saved.selected());
+        require(std::string(name.begin(), name.begin() + 4) == "RPED", "Restart must load the keyboard-entered pilot name");
+        require(menu.selected_pilot == saved.selected(), "Restart must restore the saved pilot identity");
+        reloaded_ = true;
+    }
     void pilot(const FrontendState& menu) {
         changed(menu);
         if (mode_ == RouteMode::restart) {
-            const PilotStorage saved(profile_.read());
-            const auto name = saved.name(saved.selected());
-            require(std::string(name.begin(), name.begin() + 4) == "RPED", "Restart must load the keyboard-entered pilot name");
-            require(menu.selected_pilot == saved.selected(), "Restart must restore the saved pilot identity");
-            reloaded_ = true;
+            verify_loaded_pilot(menu);
             if (!awaiting_menu_) { tap(SDL_SCANCODE_RETURN); awaiting_menu_ = true; }
             return;
         }
@@ -347,19 +369,21 @@ private:
         }
         return false;
     }
+    FlightControls flight_controls(const FlightState& state, unsigned tick) {
+        const auto frame = session_.presentation()->spatial;
+        return frame ? pilot_.controls(state, *frame) : route_.controls(state, tick);
+    }
+
     void fly() {
         const auto cycle = session_.cpu_cycles();
-        if (cycle == last_flight_cycle_) { return; }
-        last_flight_cycle_ = cycle;
+        const auto frame = session_.presentation()->spatial;
+        const auto serial = frame ? frame->serial : cycle;
+        if (last_flight_frame_ && serial == *last_flight_frame_) { return; }
+        last_flight_frame_ = serial;
         const auto& state = session_.flight_state();
         require(flight_ticks_ < 6000, "Keyboard route must complete within its flight bound");
-        auto desired = route_.controls(state, flight_ticks_++);
-        // Distribute steering requests across whole keyboard-control frames.
-        constexpr int steering_step = 350;
-        steering_carry_ += desired.horizontal;
-        const auto steering = steering_carry_ > steering_step / 2 ? steering_step :
-            steering_carry_ < -steering_step / 2 ? -steering_step : 0;
-        steering_carry_ -= steering;
+        auto desired = flight_controls(state, flight_ticks_++);
+        const auto steering = desired.horizontal;
         hold(SDL_SCANCODE_RIGHT, steering > 0);
         hold(SDL_SCANCODE_LEFT, steering < 0);
         hold(SDL_SCANCODE_UP, desired.vertical < 0);
@@ -370,6 +394,9 @@ private:
         for (unsigned value = throttle_; value > desired.throttle; --value) { tap(SDL_SCANCODE_D); }
         if (unsigned(desired.weapon) != state.weapon) { tap(SDL_SCANCODE_LEFTBRACKET); }
         states_ << "{\"observation\":" << flight_ticks_ << ",\"cycle\":" << cycle << ",\"x\":" << state.view.x
+                << ",\"serial\":" << serial << ",\"remaining\":" << (frame ? unsigned(frame->scene.remaining_targets) : 0)
+                << ",\"forward_speed\":" << state.forward_speed << ",\"horizontal\":" << desired.horizontal
+                << ",\"vertical\":" << desired.vertical
                 << ",\"y\":" << state.view.y << ",\"heading\":" << state.view.heading
                 << ",\"armor\":" << state.armor << ",\"height\":" << unsigned(state.view.height)
                 << ",\"weapon\":" << unsigned(state.weapon) << ",\"target\":" << state.target.slot << "}\n";
@@ -383,7 +410,9 @@ private:
 
 int main(int argc, char** argv) {
     try {
-        require(argc == 6, "INSTALLATION PAYLOAD PROFILE OUTPUT play|restart|abort");
+        require(argc >= 6 && (argc - 6) % 2 == 0,
+                "INSTALLATION PAYLOAD PROFILE OUTPUT play|restart|abort [SDL2 host options]");
+        auto options = parse_sdl_options(std::vector<std::string>(argv + 6, argv + argc));
         const Installation installation(argv[1], argv[2]);
         const auto profile_path = std::filesystem::absolute(argv[3]).lexically_normal();
         for (const auto root : {argv[1], argv[2]}) {
@@ -404,7 +433,7 @@ int main(int argc, char** argv) {
         unsigned pilot_writes = 0, settings_writes = 0;
         GameSession session(installation, [&](const auto& bytes) { profile.write(bytes); ++pilot_writes; }, before, settings.read(),
             [&](const auto& bytes) { settings.write(bytes); ++settings_writes; }, SessionStart::cold);
-        KeyboardRoute host(session, installation, profile, settings, output, mode);
+        KeyboardRoute host(session, installation, profile, settings, output, mode, std::move(options));
         run_session(session, host);
         host.verify();
         require(pilot_writes == (mode == RouteMode::restart ? 0u : 2u), "Pilot commit and debrief must each save exactly once");
@@ -412,6 +441,7 @@ int main(int argc, char** argv) {
         require(mode != RouteMode::restart || before == profile.read(), "Restart navigation must preserve every saved pilot byte");
         std::ofstream summary(output / "summary.json");
         summary << "{\"passed\":true,\"mode\":\"" << mode_name << "\",\"flight_observations\":" << host.observations()
+                << ",\"spatial_presentations\":" << host.spatial_presentations()
                 << ",\"pilot_writes\":" << pilot_writes << ",\"settings_writes\":" << settings_writes
                 << ",\"completed\":" << (mode != RouteMode::abort ? "true" : "false") << "}\n";
         require(bool(summary), "Keyboard route summary must be written");

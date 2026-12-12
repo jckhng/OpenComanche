@@ -11,14 +11,23 @@ add_library(comanchecd_renderer
     src/gameplay.cpp
     src/scene.cpp
     src/audio.cpp
+    src/audio_decode.cpp
+    src/audio_sequencing.cpp
+    src/audio_mixing.cpp
     src/audio_playback.cpp
     src/world_renderer.cpp
     src/flight.cpp
+    src/flight_entities.cpp
+    src/flight_ground.cpp
+    src/flight_aircraft.cpp
+    src/flight_projectiles.cpp
     src/training.cpp
     src/timing.cpp
     src/cockpit.cpp
     src/debrief.cpp
     src/session.cpp
+    src/session_frontend.cpp
+    src/session_cinematics.cpp
     src/options.cpp
     src/playback.cpp
     src/effects.cpp

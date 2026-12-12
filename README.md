@@ -9,15 +9,6 @@ files are included.
 
 Start with **Begin a Mission → Comanche Training → Oil Tank Holiday**.
 
-Choose `comanche_enhanced` for widescreen rendering, mouse look, controller
-setup and saved audio preferences. Choose `comanche_faithful` for the indexed
-display and DOS keyboard controls. OpenXR remains experimental and source-only.
-
-[Play and setup instructions](https://github.com/jckhng/OpenComanche/blob/v0.2.0/README.md#extract-and-play) · [Stable source](https://github.com/jckhng/OpenComanche/tree/v0.2.0) · [Build instructions](https://github.com/jckhng/OpenComanche/blob/v0.2.0/BUILDING.md)
-
-The `enhanced-sdl2` branch contains the desktop release. The default
-`main` branch retains the older RC10 keyboard-preview source.
-
 ## Gameplay footage
 
 [![DOSBox-X original and enhanced desktop comparison](https://github.com/jckhng/OpenComanche/releases/download/v0.2.0-preview1-rc1/DOS-vs-Enhanced-preview.jpg)](https://github.com/jckhng/OpenComanche/releases/download/v0.2.0-preview1-rc1/OpenCommanche-RC1-DOS-vs-Enhanced.mp4)
@@ -35,34 +26,49 @@ clips are offline 60 fps captures with checked audio alignment. Full physical
 headset testing, terrain stability, performance and comfort remain open.
 [Watch or download the stereo MP4](https://github.com/jckhng/OpenComanche/releases/download/v0.2.0-preview1-rc1/OpenCommanche-RC1-OpenXR-Stereo-Preview.mp4)
 
-## RC10 download and play
+## Choose a player
 
-Download the Windows or Linux ZIP from the RC10 release and extract it fully.
-Both archives include matching source and third-party notices.
-[RC10 downloads](https://github.com/jckhng/OpenComanche/releases/tag/v0.1.0-preview1-rc10)
+| Executable | Role |
+|---|---|
+| `comanche_enhanced` | Widescreen GPU/CPU desktop rendering, interpolated presentation and configurable SDL2 controls |
+| `comanche_faithful` | Recovered indexed presentation, DOS keyboard routing and native audio settings |
+| `comanche_openxr` | Experimental headset player available through an optional source build |
 
-Provide the installed DOS directory containing `COMANCHE.EXE`, `COMANCHE.NAM`
-and campaign MIS files, plus the `COMANCHE` payload directory from your CD.
+Windows adds `.exe`. The desktop archives contain the faithful and enhanced
+players, matching source and license notices. Each executable fixes its mode.
+The players share the canonical simulation, recovered CPU/device work and audio.
+The faithful player has a dedicated indexed SDL2 host and link graph.
+
+## Extract and play
+
+Extract `comanche-0.2.0-windows-x64.zip` or
+`comanche-0.2.0-linux-x86_64.zip` fully. Supply the installed DOS
+directory containing `COMANCHE.EXE`, `COMANCHE.NAM` and campaign MIS files,
+plus the `COMANCHE` payload directory from your CD. Use a separate writable
+native profile directory. Keep uppercase resource filenames on Linux.
+
 The supported packed CD executable is 67,221 bytes with SHA-256
 `1fb8ec4023d8727a644685d49be64ca608bc2bdc12431cb4a00d6a0e8e653f4d`.
-Keep the native profile in a separate writable directory.
 
-From PowerShell in the extracted Windows package, use your own paths.
+From PowerShell in the extracted Windows package, substitute your own paths.
 
 ```powershell
-./comanche_viewer.exe "D:/Games/Comanche" "E:/COMANCHE" "./profile"
+./comanche_enhanced.exe "D:/Games/Comanche" "E:/COMANCHE" "./enhanced-profile"
 ```
 
-On Linux, preserve uppercase resource filenames on case-sensitive filesystems.
+On Linux, install the SDL2 runtime and use the corresponding directories.
 
 ```sh
-./comanche_viewer /path/to/installed/COMANCHE /path/to/cd/COMANCHE ./profile
+./comanche_enhanced /path/to/installed/COMANCHE /path/to/cd/COMANCHE ./enhanced-profile
 ```
 
-Windows uses the supplied SDL2.dll and the Windows Universal C Runtime.
-The Linux release needs SDL2 2.0.10+, glibc 2.29 and libstdc++ providing
-GLIBCXX_3.4.26. The runtime reads original resources locally and stores pilot
-progress/settings in the native profile directory.
+Use `comanche_faithful` with the same three path arguments for faithful mode.
+Windows uses the supplied SDL2.dll and Windows Universal C Runtime. Linux
+requires SDL2 2.0.10+, glibc 2.29 and libstdc++ providing GLIBCXX_3.4.26.
+Enhanced GPU rendering uses OpenGL 3.2, with automatic CPU fallback.
+
+The earlier keyboard preview remains available as RC10, using the
+`comanche_viewer` filename. [RC10 downloads](https://github.com/jckhng/OpenComanche/releases/tag/v0.1.0-preview1-rc10)
 
 ## Controls
 
@@ -77,43 +83,56 @@ progress/settings in the native profile directory.
 | Flight | Escape | In-flight settings |
 | Flight | Alt-A | Abort to debrief |
 | Session | P | Pause/resume outside pilot name entry |
+| Enhanced | Right mouse drag / middle mouse | Look around / recenter |
+| Enhanced | Alt+Enter | Toggle desktop fullscreen |
+| Enhanced | Ctrl+F1 / Ctrl+F2 | Cycle FPS limit / toggle vsync request |
+| Enhanced | Ctrl+F3 | Controller bindings, calibration and prompts |
+| Enhanced | Ctrl+F4 | Master, music and effects/voice volume |
 | Debrief | Escape | Return to operations |
 
 Focus loss pauses flight and releases held controls. Resume with P after
-returning. The detailed preview guide covers name entry, displays,
-countermeasures and experimental SDL2 controller input.
-[Full controls and preview limits](PREVIEW.md)
+returning. Controller and audio pages pause the session. Choose Apply and Save
+to commit edits. Audio levels default to 100% and cover startup playback.
+Enhanced preferences persist per profile in `host-preferences.cfg`.
+[Full controls, presentation options and limits](PREVIEW.md)
 
-## Build from source
+## Desktop features and limits
 
-The source tree builds directly from this repository with CMake 3.16+, a C++17
-compiler and SDL2 development files. Build outputs stay in `build/`.
+Enhanced desktop adds widescreen terrain/model rendering, a look-around
+cockpit, camera/entity interpolation, configurable controllers, button prompts,
+saved window layout, FPS/vsync settings and independent audio levels. Flight
+retains nominal 20 Hz pacing and recovered DOS CPU/device timing. Presentation
+interpolation adds approximately one simulation interval of visual delay.
+
+Automated pilots completed all ten Comanche Training missions on Windows
+and Linux under WSL. Pilot saves, backups and mixed audio matched across
+platforms. All 100 missions have launch, abort and controlled progression
+checks. Full playthroughs beyond Training remain unverified. Retained
+DOSBox-X comparisons cover specific intervals on six completed routes.
+
+A Windows playtest covered fullscreen, cockpit movement, controller
+calibration and reconnect, audio levels, mission completion and restart.
+Dedicated high-DPI testing and a physical Linux desktop test remain open.
+See [compatibility and known limits](PREVIEW.md#compatibility-and-known-limits).
+
+OpenXR has synthetic session/frame and SDL2/OpenGL tests. Headset performance,
+terrain stability and comfort require further physical testing. VR development
+is deferred. The experimental source-build option remains available.
+[Changelog and test coverage](CHANGELOG.md)
+
+## Build and licensing
+
+Use CMake 3.16+, a C++17 compiler and SDL2 development files. An extracted
+runtime archive contains its source under `source/`.
 [Windows and Linux build instructions](BUILDING.md)
 
-## RC10 scope
+[Runtime ownership and maintenance](ARCHITECTURE.md)
 
-The Windows physical playtest covers pilot/menu input, flight controls, audio,
-pause/focus recovery, resizing, Oil Tank Holiday victory, debrief, pilot save
-and separate-process restart. The saved pilot record remains byte-identical
-across restart. Both platforms pass archive-source rebuilds and automated
-training/debrief/save/restart/abort checks. Linux qualification uses Ubuntu
-20.04 under WSL.
-
-Retained DOSBox-X comparisons cover declared state, RNG, debrief, saves and
-mixed audio on five additional completed routes. All 100 missions have bounded
-native checks. Continuous cold-training audio, broader command/progression
-coverage and wider rendering/hardware qualification remain open. Physical
-Linux desktop/controller checks and OpenXR gameplay remain open.
-[RC10 changes and qualification](CHANGELOG.md)
-
-## Credits and licensing
-
-Developed with DOS RE Harness using DOSBox-X original comparisons. The native
+Developed with DOS RE Harness and DOSBox-X original comparisons. The native
 runtime builds independently of the reverse-engineering tools.
 [DOS RE Harness](https://github.com/jckhng/dos-re-harness)
 
 Original project code retains the MIT grant in LICENSE-MIT. DBOPL and adapted
 DOSBox-X audio/timing components use GPL-2.0-or-later, with license text in
-COPYING. SDL2 and other retained third-party notices accompany the source.
-Original game data and trademarks remain subject to their owners' rights.
-[Third-party notices](THIRD_PARTY.md)
+COPYING. Original game data and trademarks remain subject to their owners'
+rights. [Third-party notices](THIRD_PARTY.md)

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "profile_save.hpp"
+
 #include "comanchecd/pilot.hpp"
 
 #include <filesystem>
@@ -12,7 +14,7 @@ public:
     explicit PilotProfile(std::filesystem::path directory) : directory_(std::move(directory)) {}
 
     std::vector<std::uint8_t> read() const {
-        const auto path = directory_ / "COMANCHE.NAM";
+        const auto path = directory_ / filename;
         if (!std::filesystem::exists(path)) {
             return {};
         }
@@ -30,24 +32,14 @@ public:
         if (record.size() != pilot_record_bytes) {
             throw std::invalid_argument("Invalid native pilot record");
         }
-        std::filesystem::create_directories(directory_);
-        const auto path = directory_ / "COMANCHE.NAM";
-        // Retain the previous record before replacing a persistent profile.
-        if (std::filesystem::exists(path)) {
-            write_record(directory_ / "COMANCHE.NAM.bak", read());
+        if (std::filesystem::exists(directory_ / filename)) {
+            read(); // Validate the previous record before rotating the backup.
         }
-        write_record(path, record);
+        detail::save_profile(directory_, filename, reinterpret_cast<const char*>(record.data()), record.size());
     }
 
 private:
-    static void write_record(const std::filesystem::path& path, const std::vector<std::uint8_t>& record) {
-        std::ofstream output(path, std::ios::binary | std::ios::trunc);
-        output.write(reinterpret_cast<const char*>(record.data()), static_cast<std::streamsize>(record.size()));
-        output.close();
-        if (!output) {
-            throw std::runtime_error("Cannot save native pilot profile");
-        }
-    }
+    static constexpr const char* filename = "COMANCHE.NAM";
     std::filesystem::path directory_;
 };
 } // namespace comanchecd::host

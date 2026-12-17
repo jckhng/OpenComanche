@@ -1,22 +1,30 @@
 # OpenComanche
 
-**v0.2.0 is the stable desktop release for Windows and Linux.** Each ZIP
-includes both SDL2 players, buildable C++17 source and license notices.
-You need your own supported Comanche CD installation and CD data. No game
-files are included.
+## New in v0.3.0 · Voxel HD
 
-[Windows x64 ZIP](https://github.com/jckhng/OpenComanche/releases/download/v0.2.0/comanche-0.2.0-windows-x64.zip) · [Linux x86-64 ZIP](https://github.com/jckhng/OpenComanche/releases/download/v0.2.0/comanche-0.2.0-linux-x86_64.zip) · [Release notes and checksums](https://github.com/jckhng/OpenComanche/releases/tag/v0.2.0)
+**Fly the original Comanche terrain in widescreen at modern resolutions.**
+Voxel HD draws columns directly from the CD's height and color maps on the
+CPU, without converting the landscape to a triangle mesh. It's the default
+for new Enhanced profiles on Windows and Linux.
 
-Start with **Begin a Mission → Comanche Training → Oil Tank Holiday**.
+[Windows x64 ZIP](https://github.com/jckhng/OpenComanche/releases/download/v0.3.0/comanche-0.3.0-windows-x64.zip) · [Linux x86-64 ZIP](https://github.com/jckhng/OpenComanche/releases/download/v0.3.0/comanche-0.3.0-linux-x86_64.zip) · [SHA-256 checksums](https://github.com/jckhng/OpenComanche/releases/download/v0.3.0/SHA256SUMS.txt)
 
-## Development on main
+[Release notes](https://github.com/jckhng/OpenComanche/releases/tag/v0.3.0) · [Build from source](BUILDING.md)
 
-[Build from source](BUILDING.md#cpu-voxel-terrain) for **Voxel HD** and the
-**Ctrl+F5** graphics page. These changes are in development for v0.3.0.
-The v0.2.0 downloads above use mesh terrain for enhanced flight.
-[Stable source and instructions](https://github.com/jckhng/OpenComanche/tree/v0.2.0)
+**First flight** — Extract the ZIP, open `Play.cmd` or run `./play.sh`, and
+press Enter for Enhanced. Supply your own installed game and CD data.
+Choose **Begin a Mission → Comanche Training → Oil Tank Holiday**.
 
-## Gameplay footage
+**Already playing v0.2.0?** Your existing Enhanced profile keeps its renderer.
+Press **Ctrl+F5**, choose **Voxel HD → Apply and Save**, then restart.
+Try **75% world scale** to reduce CPU load while keeping the cockpit and HUD
+at full resolution. Enable **River Water → Ripples** to see the effect in
+Oil Tank Holiday.
+
+## Earlier footage · Mesh and experimental OpenXR
+
+These clips predate Voxel HD. The desktop comparison shows the Mesh option
+still available in Ctrl+F5.
 
 [![DOSBox-X original and enhanced desktop comparison](https://github.com/jckhng/OpenComanche/releases/download/v0.2.0-preview1-rc1/DOS-vs-Enhanced-preview.jpg)](https://github.com/jckhng/OpenComanche/releases/download/v0.2.0-preview1-rc1/OpenCommanche-RC1-DOS-vs-Enhanced.mp4)
 
@@ -37,22 +45,30 @@ headset testing, terrain stability, performance and comfort remain open.
 
 | Executable | Role |
 |---|---|
-| `comanche_enhanced` | Widescreen GPU/CPU desktop rendering, interpolated presentation and configurable SDL2 controls |
+| `comanche_enhanced` | Voxel HD by default, optional Mesh and Indexed modes, configurable SDL2 controls |
 | `comanche_faithful` | Recovered indexed presentation, DOS keyboard routing and native audio settings |
-| `comanche_openxr` | Experimental headset player available through an optional source build |
+| `comanche_openxr` | Experimental stereo cockpit with a separate spatial renderer and head tracking |
 
-Windows adds `.exe`. The desktop archives contain the faithful and enhanced
-players, matching source and license notices. Each executable fixes its mode.
+Windows adds `.exe`. Both archives include all three players, buildable source
+and notices. Only the headset player needs an OpenXR loader and runtime.
+Each executable fixes its mode.
 The players share the canonical simulation, recovered CPU/device work and audio.
 The faithful player has a dedicated indexed SDL2 host and link graph.
 
 ## Extract and play
 
-Extract `comanche-0.2.0-windows-x64.zip` or
-`comanche-0.2.0-linux-x86_64.zip` fully. Supply the installed DOS
-directory containing `COMANCHE.EXE`, `COMANCHE.NAM` and campaign MIS files,
-plus the `COMANCHE` payload directory from your CD. Use a separate writable
-native profile directory. Keep uppercase resource filenames on Linux.
+Extract the full ZIP. Linux users need SDL2 and the OpenGL runtime
+(`libsdl2-2.0-0` and `libopengl0` on Ubuntu). Use **Play.cmd** on Windows
+or **./play.sh** on Linux. Choose **1** for Enhanced, **2** for Faithful or
+**3** for experimental OpenXR. The launcher asks for two folders.
+
+1. The installed DOS game containing `COMANCHE.EXE`, `COMANCHE.NAM` and the campaign MIS files.
+2. The CD's `COMANCHE` folder containing `C1.DTA`. Keep uppercase names on Linux.
+
+The launchers keep separate profiles under `%LOCALAPPDATA%\OpenComanche` on
+Windows or `$XDG_DATA_HOME/OpenComanche` on Linux (normally
+`~/.local/share/OpenComanche`). To keep existing progress, back up your
+native profile and use a copy as the third argument below.
 
 The supported packed CD executable is 67,221 bytes with SHA-256
 `1fb8ec4023d8727a644685d49be64ca608bc2bdc12431cb4a00d6a0e8e653f4d`.
@@ -72,7 +88,7 @@ On Linux, install the SDL2 runtime and use the corresponding directories.
 Use `comanche_faithful` with the same three path arguments for faithful mode.
 Windows uses the supplied SDL2.dll and Windows Universal C Runtime. Linux
 requires SDL2 2.0.10+, glibc 2.29 and libstdc++ providing GLIBCXX_3.4.26.
-Enhanced GPU rendering uses OpenGL 3.2, with automatic CPU fallback.
+Mesh mode supports OpenGL 3.2 with automatic CPU fallback.
 
 The earlier keyboard preview remains available as RC10, using the
 `comanche_viewer` filename. [RC10 downloads](https://github.com/jckhng/OpenComanche/releases/tag/v0.1.0-preview1-rc10)
@@ -95,14 +111,14 @@ The earlier keyboard preview remains available as RC10, using the
 | Enhanced | Ctrl+F1 / Ctrl+F2 | Cycle FPS limit / toggle vsync request |
 | Enhanced | Ctrl+F3 | Controller bindings, calibration and prompts |
 | Enhanced | Ctrl+F4 | Master, music and effects/voice volume |
-| Enhanced source build | Ctrl+F5 | Renderer, aspect, voxel scale, river water, FPS and VSync |
+| Enhanced | Ctrl+F5 | Renderer, aspect, voxel scale, river water, FPS and VSync |
 | Debrief | Escape | Return to operations |
 
 Focus loss pauses flight and releases held controls. Resume with P after
 returning. Controller and audio pages pause the session. Choose Apply and Save
 to commit edits. Audio levels default to 100% and cover startup playback.
-Source builds import `host-preferences.cfg` and save to `host-preferences-v2.cfg`
-in the same profile. The stable player's settings remain available.
+Enhanced imports `host-preferences.cfg` and saves to `host-preferences-v2.cfg`
+in the same profile. The v0.2.0 preferences file stays intact.
 [Full controls, presentation options and limits](PREVIEW.md)
 
 ## Desktop features and limits
@@ -113,11 +129,8 @@ saved window layout, FPS/vsync settings and independent audio levels. Flight
 retains nominal 20 Hz pacing and recovered DOS CPU/device timing. Presentation
 interpolation adds approximately one simulation interval of visual delay.
 
-New Enhanced profiles on `main` use Voxel HD. It draws columns directly
-from the original height and color maps on the CPU. Existing profiles keep
-their renderer. Use **Ctrl+F5** to select Voxel HD, Mesh or Indexed, choose
-**Apply and Save**, then restart. For slower CPUs try 75% world scale.
-The cockpit and HUD retain the full viewport resolution.
+Voxel HD, Mesh and Indexed share the simulation. Scale and water changes
+apply immediately after saving. Renderer and aspect changes require a restart.
 
 Automated pilots completed all ten Comanche Training missions on Windows
 and Linux under WSL. Pilot saves, backups and mixed audio matched across
@@ -125,15 +138,15 @@ platforms. All 100 missions have launch, abort and controlled progression
 checks. Full playthroughs beyond Training remain unverified. Retained
 DOSBox-X comparisons cover specific intervals on six completed routes.
 
-A Windows playtest covered fullscreen, cockpit movement, controller
-calibration and reconnect, audio levels, mission completion and restart.
-Dedicated high-DPI testing and a physical Linux desktop test remain open.
+The v0.3.0 Windows playtest covered Voxel HD movement, cockpit look-around,
+fullscreen, river ripples, weapon audio, pause, victory and restart.
+Dedicated high-DPI and physical Linux desktop testing remain open.
 See [compatibility and known limits](PREVIEW.md#compatibility-and-known-limits).
 
-OpenXR has synthetic session/frame and SDL2/OpenGL tests. Headset performance,
-terrain stability and comfort require further physical testing. VR development
-is deferred. The experimental source-build option remains available.
-[Changelog and test coverage](CHANGELOG.md)
+**Experimental OpenXR** uses GPU terrain by default. It supports head tracking
+and a surrounding cockpit. Use a keyboard or gamepad to fly. Headset performance,
+terrain stability and comfort still need physical testing.
+[OpenXR setup](PREVIEW.md#experimental-openxr-headset-host) · [Changelog and test coverage](CHANGELOG.md)
 
 ## Build and licensing
 

@@ -1,13 +1,19 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — Voxel HD
 
-- Consolidate desktop and experimental OpenXR development on `main`.
-  Use short-lived feature branches and tagged releases.
-- Default new Enhanced profiles to Voxel HD. Retain existing renderer
-  choices and import v0.2.0 preferences without overwriting the old file.
-- Add Ctrl+F5 graphics settings, independent world scaling and optional
-  river ripples on C1. Faithful keeps its indexed DOS presentation.
+- Render terrain directly from the original height and color maps at modern
+  resolutions. New Enhanced profiles default to widescreen Voxel HD.
+- Add Ctrl+F5 graphics settings. Adjust world resolution independently of
+  the cockpit and HUD, enable optional C1 river ripples, or switch renderers.
+- Preserve imported v0.2.0 preferences and keep Faithful's indexed presentation.
+- Add Windows and Linux launchers with separate profiles for each player.
+- Include the experimental OpenXR cockpit. It uses its own spatial renderer
+  and requires an external OpenXR loader and runtime.
+- Match Faithful terrain colors, coverage and depth in nine training views.
+  Verify victory, debrief, saves and reload on both platforms. The Windows
+  playtest also covered smooth motion, water, fullscreen, audio and pause.
+  Physical Linux desktop and headset testing remain open.
 
 ## 0.2.0 — 2026-12-13
 

@@ -8,20 +8,17 @@ Deadman's Grotto, Wing Leader, Siberian Chill and The Kilauea Encounter, with
 matching declared state, RNG, debrief, saves and mixed audio. All 100 missions
 have bounded native checks. Full playthroughs beyond Comanche Training remain unverified.
 
-This guide describes `main`. For the published desktop archives see the
-[v0.2.0 guide](https://github.com/jckhng/OpenComanche/blob/v0.2.0/PREVIEW.md).
-
 ## Run
 
-Desktop archives provide `comanche_faithful` and
-`comanche_enhanced`, with `.exe` on Windows. Extract the Windows x64 or Linux
-x86-64 ZIP fully. Choose the executable for the desired mode. Optional
-source builds also provide the experimental `comanche_openxr` player.
-The published RC10 archives retain the older `comanche_viewer` filename.
+The v0.3.0 ZIPs include Voxel HD in `comanche_enhanced`, the indexed
+`comanche_faithful` player and the experimental `comanche_openxr` cockpit.
+Use `Play.cmd` on Windows or `./play.sh` on Linux. Press Enter for Enhanced.
+Set `COMANCHE_INSTALL` and `COMANCHE_CD` to skip the folder prompts.
+For manual launch, use the commands below.
 
 Extract the entire archive. Windows needs its supplied SDL2.dll beside the
-executable and the Windows Universal C Runtime. Both binaries target x86-64.
-The Linux binary requires glibc 2.29 or later, libstdc++ providing
+executable and the Windows Universal C Runtime. All three players target x86-64.
+Linux requires glibc 2.29 or later, libstdc++ providing
 GLIBCXX_3.4.26, and an installed SDL2 runtime, version 2.0.10 or later.
 Linux qualification currently uses Ubuntu 20.04 under WSL.
 
@@ -441,9 +438,10 @@ spatial world. The preference persists per native profile.
 
 ## Experimental OpenXR headset host
 
-OpenXR remains an experimental source-build option. Headset performance,
-terrain stability and comfort require further physical testing. VR development
-is deferred.
+The experimental player ships in both desktop archives. It uses its own
+spatial renderer. Voxel HD is a desktop option. Headset performance, terrain
+stability and comfort still need physical testing. Run `comanche_openxr --openxr-info`
+with the loader, runtime and headset available before starting a flight.
 
 Optional builds require OpenXR SDK headers, an OpenXR loader, OpenGL development
 libraries and SDL2. Linux also requires X11 development libraries and SDL2's

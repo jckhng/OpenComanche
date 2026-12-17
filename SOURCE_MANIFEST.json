@@ -1,8 +1,8 @@
 {
-  "version": "0.3.0-dev",
+  "version": "0.3.0",
   "branch": "main",
   "baseline_release": "v0.1.0-preview1-rc10",
-  "qualification": "Development snapshot for Voxel HD on enhanced desktop. The stable desktop release remains v0.2.0. OpenXR is experimental and source-only.",
+  "qualification": "Stable Voxel HD and Faithful desktop players for Windows and Linux. The included OpenXR cockpit is experimental.",
   "baseline_runtime_archives": {
     "comanche-preview1-rc10-windows.zip": "7d91b5b68cc54fc40919e0068a4a40612d924e9435d5cc4e0e7ef2fd5fb9a9d2",
     "comanche-preview1-rc10-linux.zip": "58c6268be1b70364bf1162fa774a486bc1cdc714c8b7c4fa37917e585bc67a9d"
@@ -25,13 +25,48 @@
     },
     {
       "path": "BUILDING.md",
-      "bytes": 9581,
-      "sha256": "a8b326b6d34c4e302bddffad1ed49f4edfdab2a503387f8473cf90267be79c7f"
+      "bytes": 9628,
+      "sha256": "ecb7d1caae425a9f7e1c653ac95fcd6da1d9eaa54d4e9f8ea580ee3c5326a4c6"
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 10824,
-      "sha256": "66b51581963c4c7d8d84bfdd7a8bfc4320ea6435c9386f6ee147a77ef5eff339"
+      "bytes": 11289,
+      "sha256": "00f12f98f280000a7f36729dfaf0d9c0e1d74be66fe6d531725efddce432b238"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "bytes": 1024,
+      "sha256": "63082e79821ba9cbc7595cc23532e36594cd4944dfa8e9bff5a5e518701cf05d"
+    },
+    {
+      "path": "COPYING",
+      "bytes": 17995,
+      "sha256": "8674f5aabf4dd033831e7148a39184d8579e50c385da61a7d8bac6a5dd11c6da"
+    },
+    {
+      "path": "LICENSE-MIT",
+      "bytes": 1084,
+      "sha256": "4b481c3f734fdbf7c18e50c60f8ba0edf59a02d8e2e7c40c799e4102a1f65ccf"
+    },
+    {
+      "path": "PREVIEW.md",
+      "bytes": 32497,
+      "sha256": "1f12d2ccefefd7b2d62e6c1a398c6de94f59cd61ae2c763975ef201d1f7aa71d"
+    },
+    {
+      "path": "README.md",
+      "bytes": 8926,
+      "sha256": "584293e43cd11384e55e41fd827f4ff5f995dce901505da8ac3a0f1bb30e88ff"
+    },
+    {
+      "path": "SDL2-LICENSE.txt",
+      "bytes": 884,
+      "sha256": "97f35b302b361680ec1e891e95d2d52097bb95abff361434916d99dc1305f127"
+    },
+    {
+      "path": "THIRD_PARTY.md",
+      "bytes": 2210,
+      "sha256": "d4faae6e4adb34bc2489b1e3d1a72a4abc1b63f34b9e4850c6879398f59a8069"
     },
     {
       "path": "cmake/Diagnostics.cmake",
@@ -67,16 +102,6 @@
       "path": "cmake/Tests.cmake",
       "bytes": 1494,
       "sha256": "0d8041a75d6bf2106ba6f24d1f07b8f1794fd2df2f6b7e2a909b1c8fd953f922"
-    },
-    {
-      "path": "CMakeLists.txt",
-      "bytes": 1024,
-      "sha256": "63082e79821ba9cbc7595cc23532e36594cd4944dfa8e9bff5a5e518701cf05d"
-    },
-    {
-      "path": "COPYING",
-      "bytes": 17995,
-      "sha256": "8674f5aabf4dd033831e7148a39184d8579e50c385da61a7d8bac6a5dd11c6da"
     },
     {
       "path": "host/audio_menu.cpp",
@@ -689,24 +714,19 @@
       "sha256": "2eafd7b7983935fc77bf6ffb56bb79f58e05c1aec63fda90411f22ad4f68c484"
     },
     {
-      "path": "LICENSE-MIT",
-      "bytes": 1084,
-      "sha256": "4b481c3f734fdbf7c18e50c60f8ba0edf59a02d8e2e7c40c799e4102a1f65ccf"
+      "path": "release/Play.cmd",
+      "bytes": 1597,
+      "sha256": "eb0b9ff600da72a2b896f35fa9d06874f2e0fa63c33818ef2fb2b61beb6daa6b"
     },
     {
-      "path": "PREVIEW.md",
-      "bytes": 32520,
-      "sha256": "8437757fc09b73f15beb3e34a626b03688f2411c1d532e5bfe2785f6ab6f552c"
+      "path": "release/check_launcher.py",
+      "bytes": 3206,
+      "sha256": "ab5b58f0842330f6e3c5f53c74589f7eaf9b28d4871bc9f96c1fcca11a25c792"
     },
     {
-      "path": "README.md",
-      "bytes": 8214,
-      "sha256": "f6e04ddca87634ed150c50cd521915892e008d592cbee9e63cd5efb04328b174"
-    },
-    {
-      "path": "SDL2-LICENSE.txt",
-      "bytes": 884,
-      "sha256": "97f35b302b361680ec1e891e95d2d52097bb95abff361434916d99dc1305f127"
+      "path": "release/play.sh",
+      "bytes": 1181,
+      "sha256": "167ec08f96cb31b6c303c6e919021a88e0bc96c01fbef025ff162380b6914c4e"
     },
     {
       "path": "src/assets.cpp",
@@ -1654,14 +1674,19 @@
       "sha256": "8e979d599a12ff587b51cb639c8e98267487e447c699457370930a50d8993216"
     },
     {
-      "path": "THIRD_PARTY.md",
-      "bytes": 2210,
-      "sha256": "d4faae6e4adb34bc2489b1e3d1a72a4abc1b63f34b9e4850c6879398f59a8069"
+      "path": "third_party/SDL2-LICENSE.txt",
+      "bytes": 884,
+      "sha256": "97f35b302b361680ec1e891e95d2d52097bb95abff361434916d99dc1305f127"
     },
     {
       "path": "third_party/dbopl/COPYING",
       "bytes": 17995,
       "sha256": "8674f5aabf4dd033831e7148a39184d8579e50c385da61a7d8bac6a5dd11c6da"
+    },
+    {
+      "path": "third_party/dbopl/README.md",
+      "bytes": 769,
+      "sha256": "3568e6c60af11dfc921103c97bab7ad72d7103f19318ae4487aa28756d39aa2a"
     },
     {
       "path": "third_party/dbopl/dbopl.cpp",
@@ -1672,16 +1697,6 @@
       "path": "third_party/dbopl/dbopl.h",
       "bytes": 7680,
       "sha256": "4137e4a8542f149f05eefde0b259815247f2e1b439cab60adf6ad3db50bd27bc"
-    },
-    {
-      "path": "third_party/dbopl/README.md",
-      "bytes": 769,
-      "sha256": "3568e6c60af11dfc921103c97bab7ad72d7103f19318ae4487aa28756d39aa2a"
-    },
-    {
-      "path": "third_party/SDL2-LICENSE.txt",
-      "bytes": 884,
-      "sha256": "97f35b302b361680ec1e891e95d2d52097bb95abff361434916d99dc1305f127"
     },
     {
       "path": "third_party/toolchain/GCC-COPYING3.txt",
@@ -1769,5 +1784,5 @@
       "sha256": "e61f5595beeb0514962c3453dc4569b7b551cd3dd774f5651666f3d3e50658d6"
     }
   ],
-  "base_commit": "64c3576d0fe203028a04174284bfd061f12a8333"
+  "base_commit": "e2ae31af0d1a4c514522a72c6a5b9bc5424d3d8e"
 }

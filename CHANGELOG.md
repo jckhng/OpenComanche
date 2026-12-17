@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 — Victory flyout
+
+- Keep Voxel HD and the enhanced cockpit active after the last objective
+  until debrief. The victory countdown previously triggered the same
+  graphics fallback as a crash.
+- Keep the original crash sequence and Faithful presentation intact.
+
 ## 0.3.0 — Voxel HD
 
 - Render terrain directly from the original height and color maps at modern

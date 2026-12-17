@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.3.1",
   "branch": "main",
   "baseline_release": "v0.1.0-preview1-rc10",
   "qualification": "Stable Voxel HD and Faithful desktop players for Windows and Linux. The included OpenXR cockpit is experimental.",
@@ -26,12 +26,12 @@
     {
       "path": "BUILDING.md",
       "bytes": 9628,
-      "sha256": "ecb7d1caae425a9f7e1c653ac95fcd6da1d9eaa54d4e9f8ea580ee3c5326a4c6"
+      "sha256": "a35f5eca45750902ba5a579981f69f1cbb9c5027b76f2a5a767e6cbc86b7d44e"
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 11289,
-      "sha256": "00f12f98f280000a7f36729dfaf0d9c0e1d74be66fe6d531725efddce432b238"
+      "bytes": 11562,
+      "sha256": "590dfaba677d1489d36c0550dc94163b4e1064d9abce9573cb2f135e7b987b7c"
     },
     {
       "path": "CMakeLists.txt",
@@ -51,12 +51,12 @@
     {
       "path": "PREVIEW.md",
       "bytes": 32497,
-      "sha256": "1f12d2ccefefd7b2d62e6c1a398c6de94f59cd61ae2c763975ef201d1f7aa71d"
+      "sha256": "cd5e7318e56672f71422e6f3df5d6ef8fca9bcc1deee987bfa63da7de580364a"
     },
     {
       "path": "README.md",
-      "bytes": 9710,
-      "sha256": "64c087637b18cff955dc8349f7fed5f041b2cb717b51d875e1358a616cd9b132"
+      "bytes": 9851,
+      "sha256": "6b2bae52f35bd4592253d088e78d34acac5b3d79de47d56d15e718304ef668da"
     },
     {
       "path": "SDL2-LICENSE.txt",
@@ -485,8 +485,8 @@
     },
     {
       "path": "host/spatial_cockpit.cpp",
-      "bytes": 10099,
-      "sha256": "4ae014eb6d93d4bba1f8d9950e378bf46cb0f785268974bf820f46dad4d447f1"
+      "bytes": 10034,
+      "sha256": "6e6e931869fe5e7b2e83d4a14ed1075e7b29e33eb4b0ec30384e2b7c375a1b41"
     },
     {
       "path": "host/spatial_cockpit.hpp",
@@ -1110,8 +1110,8 @@
     },
     {
       "path": "src/training.cpp",
-      "bytes": 43061,
-      "sha256": "40ac9732b1ce102487ca33e93e2db1dea2763c453523a9e06a473bdaa2140fd3"
+      "bytes": 43022,
+      "sha256": "1b941a3d196380ca0fe3cd04403ff7fff4be87b7c42b7641a978ca974afcbe96"
     },
     {
       "path": "src/video_clock.hpp",
@@ -1575,13 +1575,13 @@
     },
     {
       "path": "tests/spatial_capture_tests.cpp",
-      "bytes": 11274,
-      "sha256": "14b024e3a18d856586fcfa33f5df9ef1bf0674dfdbae064cc29c24716e8402d8"
+      "bytes": 11702,
+      "sha256": "274d84b6d960eba177994931f7c879b687b863620d5de2073ec0195cb9bff6e9"
     },
     {
       "path": "tests/spatial_cockpit_tests.cpp",
-      "bytes": 9907,
-      "sha256": "5fe26ed7bc768cef624ec17b96fee47c67eec80647d8506a0eb6c865e51ab53c"
+      "bytes": 10829,
+      "sha256": "19162c36d5f8c0431b25fde88a308dac45f4d92b1cc87e85903cd3586ba7fab4"
     },
     {
       "path": "tests/spatial_effects_tests.cpp",
@@ -1784,5 +1784,5 @@
       "sha256": "e61f5595beeb0514962c3453dc4569b7b551cd3dd774f5651666f3d3e50658d6"
     }
   ],
-  "base_commit": "e2ae31af0d1a4c514522a72c6a5b9bc5424d3d8e"
+  "base_commit": "1ae979bd5f39d12722c3feaf65577c89255658d5"
 }

@@ -11,7 +11,7 @@ are required only for `COMANCHECD_BUILD_OPENXR=ON`.
 
 ## Windows x64
 
-The v0.3.0 Windows toolchain is MinGW-w64 GCC 13.2.0 with SDL2 2.32.10.
+The v0.3.1 Windows toolchain is MinGW-w64 GCC 13.2.0 with SDL2 2.32.10.
 Use the SDL2 development package matching your compiler and architecture.
 Place CMake and the compiler tools on PATH. Set `SDL2_DIR` to your SDK's
 directory containing SDL2Config.cmake.
@@ -34,7 +34,7 @@ shared SDL2 DLL beside the player.
 
 ## Linux x86-64
 
-Linux testing for v0.3.0 used GCC 9.4 and SDL2 2.0.10 on Ubuntu 20.04 under WSL.
+Linux testing for v0.3.1 used GCC 9.4 and SDL2 2.0.10 on Ubuntu 20.04 under WSL.
 Install your distribution's C++ toolchain, CMake, pkg-config and SDL2 development
 package. On Debian/Ubuntu, the package names are build-essential, cmake,
 pkg-config, libsdl2-dev and libgl1-mesa-dev for GPU desktop rendering.
@@ -175,9 +175,9 @@ scene rendering, cockpit composition and SDL2 submission. They exclude
 snapshot capture, simulation, audio, display scanout and any frame limiter
 sleep. Results depend on the SDL2 video driver and host load.
 
-## Reproducing the v0.3.0 players
+## Reproducing the v0.3.1 players
 
-Use the `v0.3.0` tag or the extracted `source/` folder and the toolchains
+Use the `v0.3.1` tag or the extracted `source/` folder and the toolchains
 above. Configure Release with diagnostics off, OpenXR on and the OpenXR
 1.1.49 headers. Use Ninja on Windows or Unix Makefiles on Linux. Set
 `SOURCE_DATE_EPOCH=1797098970` in the environment before configuring and
@@ -189,7 +189,7 @@ cmake --build build --parallel --target comanche_enhanced comanche_faithful coma
 
 The launchers in `release/` go beside the three players in the ZIPs.
 To check a full extraction with Python 3 and g++ on PATH, run
-`python release/check_launcher.py /path/to/extracted/OpenComanche-0.3.0`.
+`python release/check_launcher.py /path/to/extracted/OpenComanche-0.3.1`.
 
 Compare each executable with its entry in the ZIP's `manifest.json`.
 The release checksums cover the packaged ZIPs.

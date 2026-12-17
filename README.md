@@ -1,15 +1,18 @@
 # OpenComanche
 
-## New in v0.3.0 · Voxel HD
+## Voxel HD · v0.3.1
 
 **Fly the original Comanche terrain in widescreen at modern resolutions.**
 Voxel HD draws columns directly from the CD's height and color maps on the
 CPU, without converting the landscape to a triangle mesh. It's the default
 for new Enhanced profiles on Windows and Linux.
 
-[Windows x64 ZIP](https://github.com/jckhng/OpenComanche/releases/download/v0.3.0/comanche-0.3.0-windows-x64.zip) · [Linux x86-64 ZIP](https://github.com/jckhng/OpenComanche/releases/download/v0.3.0/comanche-0.3.0-linux-x86_64.zip) · [SHA-256 checksums](https://github.com/jckhng/OpenComanche/releases/download/v0.3.0/SHA256SUMS.txt)
+**Fixed in v0.3.1** — Voxel HD and the enhanced cockpit now stay active
+from the last objective through the victory flyout, right up to debrief.
 
-[Release notes](https://github.com/jckhng/OpenComanche/releases/tag/v0.3.0) · [Build from source](BUILDING.md)
+[Windows x64 ZIP](https://github.com/jckhng/OpenComanche/releases/download/v0.3.1/comanche-0.3.1-windows-x64.zip) · [Linux x86-64 ZIP](https://github.com/jckhng/OpenComanche/releases/download/v0.3.1/comanche-0.3.1-linux-x86_64.zip) · [SHA-256 checksums](https://github.com/jckhng/OpenComanche/releases/download/v0.3.1/SHA256SUMS.txt)
+
+[Release notes](https://github.com/jckhng/OpenComanche/releases/tag/v0.3.1) · [Build from source](BUILDING.md)
 
 [![Oil Tank Holiday over the river, with the DOS original on the left and Voxel HD on the right](https://github.com/jckhng/OpenComanche/releases/download/v0.3.0/DOS-vs-Voxel-HD-preview.jpg)](https://github.com/jckhng/OpenComanche/releases/download/v0.3.0/OpenComanche-v0.3.0-DOS-vs-Voxel-HD.mp4)
 

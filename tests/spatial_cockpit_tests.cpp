@@ -153,6 +153,21 @@ int main(int argc,char** argv) {
         snapshot.spatial=std::make_shared<SpatialFrame>(frame); snapshot.flight.armor=30;
         require(spatial_presentation(snapshot,CockpitPresentation::spatial) &&
             !spatial_presentation(snapshot,CockpitPresentation::flat),"Healthy spatial cockpits must stay tracked through native-only effects");
+        snapshot.flight.exit_requested=1;
+        require(spatial_presentation(snapshot,CockpitPresentation::spatial),
+            "Victory must retain the enhanced cockpit through native-only effects");
+        frame.effects.enabled=true;
+        snapshot.spatial=std::make_shared<SpatialFrame>(frame);
+        snapshot.flight.armor=0;
+        require(spatial_presentation(snapshot,CockpitPresentation::spatial),
+            "Zero armor still permits a successful flyout");
+        snapshot.flight.ended=true;
+        require(!spatial_presentation(snapshot,CockpitPresentation::spatial),"Ended flights must leave the cockpit");
+        snapshot.flight.ended=false;
+        snapshot.flight.armor=-1;
+        require(!spatial_presentation(snapshot,CockpitPresentation::spatial),"Fatal hits must retain the indexed crash sequence");
+        snapshot.flight.armor=30;
+        snapshot.flight.exit_requested=0;
         snapshot.flight.crash_rotation=1;
         require(!spatial_presentation(snapshot,CockpitPresentation::spatial),"Crash transitions must retain their indexed presentation");
         require(source.pixels==retained.pixels && frame.scene_mask==retained_mask,"Cockpit drawing must preserve canonical image and coverage observations");

@@ -56,13 +56,11 @@ bool spatial_presentation(const SessionPresentation& frame, CockpitPresentation 
     if (!frame.spatial || (frame.spatial->cockpit_mode!=1 && frame.spatial->cockpit_mode!=6 && frame.spatial->cockpit_mode!=7)) {
         return false;
     }
-    if (!frame.spatial->native_effects) { return true; }
-    if (frame.spatial->effects.enabled) {
-        return frame.flight.armor > 0 && !frame.flight.ended && !frame.flight.exit_requested && !frame.flight.crash_rotation;
-    }
+    // Victory and destruction share the exit countdown. Only negative armor starts a crash.
+    if (frame.flight.ended || frame.flight.armor < 0 || frame.flight.crash_rotation) { return false; }
+    if (!frame.spatial->native_effects || frame.spatial->effects.enabled) { return true; }
     return cockpit==CockpitPresentation::spatial && frame.spatial->cockpit_mode==1 &&
-        frame.spatial->camera.mode==SceneViewMode::cockpit && frame.flight.armor>0 &&
-        !frame.flight.ended && !frame.flight.exit_requested && !frame.flight.crash_rotation;
+        frame.spatial->camera.mode==SceneViewMode::cockpit;
 }
 
 CameraView cockpit_view(const CameraPose& pose, CameraFrustum frustum) {

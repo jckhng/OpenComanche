@@ -74,6 +74,7 @@ int main(int argc, char** argv) {
         history.observe(first, spatial_audio->execution_clock().cycles(), 0);
         double render_seconds = 0;
         unsigned rendered = 0, compared = 0, weather_frames = 0, reflection_frames = 0;
+        unsigned victory_frames = 0;
         for (unsigned tick = 0; tick < training_test::victory_tick_limit && !indexed.state().ended; ++tick) {
             const auto controls = route.controls(indexed.state(), tick);
             indexed.advance(controls);
@@ -90,10 +91,15 @@ int main(int argc, char** argv) {
                     "Spatial snapshots must contain bounded draw-boundary effect observations");
             weather_frames += unsigned(!snapshot->effects.particles.empty());
             reflection_frames += unsigned(snapshot->effects.reflections);
-            if (!indexed.state().ended && indexed.state().armor > 0 && !indexed.state().exit_requested && !indexed.state().crash_rotation) {
+            if (!indexed.state().ended && indexed.state().armor >= 0 && !indexed.state().crash_rotation) {
                 SessionPresentation presentation;
                 presentation.spatial = snapshot;
                 presentation.flight = observed.state();
+                if (indexed.state().exit_requested) {
+                    ++victory_frames;
+                    require(snapshot->cockpit_mode == 1 && host::spatial_presentation(presentation, host::CockpitPresentation::spatial),
+                            "Victory must keep the enhanced cockpit active until debrief");
+                }
                 require(host::spatial_presentation(presentation, host::CockpitPresentation::flat),
                         "Observed weather and reflections must retain per-eye world rendering in flat and spatial cockpit modes");
             }
@@ -140,6 +146,7 @@ int main(int argc, char** argv) {
                 verify();
             }
         }
+        require(victory_frames != 0, "Training must exercise the victory countdown");
         require(first->serial == 0 && first->camera.x != observed.spatial_frame()->camera.x,
                 "Retained scene snapshots must survive subsequent simulation updates");
         require(indexed.state().ended && observed.state().ended && indexed.objectives_remaining() == 0 &&

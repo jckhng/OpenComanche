@@ -312,7 +312,7 @@ public:
     void publish_spatial() {
         if (!pending_spatial) { return; }
         pending_spatial->native_effects = pending_spatial->native_effects || flight.state().crash_rotation != 0 ||
-            flight.state().exit_requested != 0 || flight.state().armor <= 0;
+            flight.state().armor < 0;
         pending_spatial->scene_mask = cockpit.scene_mask();
         pending_spatial->serial = tick;
         spatial = std::move(pending_spatial);

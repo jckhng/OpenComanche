@@ -10,7 +10,7 @@ have bounded native checks. Full playthroughs beyond Comanche Training remain un
 
 ## Run
 
-The v0.3.0 ZIPs include Voxel HD in `comanche_enhanced`, the indexed
+The v0.3.1 ZIPs include Voxel HD in `comanche_enhanced`, the indexed
 `comanche_faithful` player and the experimental `comanche_openxr` cockpit.
 Use `Play.cmd` on Windows or `./play.sh` on Linux. Press Enter for Enhanced.
 Set `COMANCHE_INSTALL` and `COMANCHE_CD` to skip the folder prompts.

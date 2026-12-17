@@ -11,6 +11,15 @@ for new Enhanced profiles on Windows and Linux.
 
 [Release notes](https://github.com/jckhng/OpenComanche/releases/tag/v0.3.0) · [Build from source](BUILDING.md)
 
+[![Oil Tank Holiday over the river, with the DOS original on the left and Voxel HD on the right](https://github.com/jckhng/OpenComanche/releases/download/v0.3.0/DOS-vs-Voxel-HD-preview.jpg)](https://github.com/jckhng/OpenComanche/releases/download/v0.3.0/OpenComanche-v0.3.0-DOS-vs-Voxel-HD.mp4)
+
+**[Watch DOS vs Voxel HD](https://github.com/jckhng/OpenComanche/releases/download/v0.3.0/OpenComanche-v0.3.0-DOS-vs-Voxel-HD.mp4)** · 25 seconds · MP4 · 19.5 MB
+
+Watch the river bend come into view as you crest the ridge in *Oil Tank Holiday*.
+The left side shows the original game running in DOSBox-X at 4:3. On the right,
+Voxel HD renders the same flight at 16:9 and 100% world scale. This offline
+60 fps replay uses the recorded camera, combat events, instruments and DOS audio.
+
 **First flight** — Extract the ZIP, open `Play.cmd` or run `./play.sh`, and
 press Enter for Enhanced. Supply your own installed game and CD data.
 Choose **Begin a Mission → Comanche Training → Oil Tank Holiday**.
